@@ -91,14 +91,23 @@ namespace DeadSignal.UI
         [SerializeField, Tooltip("Text shown inside the pickup toast banner.")]
         private Text toastText;
 
+        [Header("Phase 15 Subtitles")]
+        [SerializeField, Tooltip("CanvasGroup wrapping the subtitle banner shown for PA announcements and barks.")]
+        private CanvasGroup subtitleGroup;
+
+        [SerializeField, Tooltip("Subtitle text element inside the subtitle banner.")]
+        private Text subtitleText;
+
         private bool _hasHeldCell;
         private float _introFadeRemaining;
         private float _toastTimer;
+        private float _subtitleTimer;
         private float _cellsPunchScale = 1f;
         private GameState _prevGameState = GameState.MainMenu;
 
         public float ToastTimer => _toastTimer;
         public string LastToastText => toastText != null ? toastText.text : string.Empty;
+        public string ActiveSubtitleText => subtitleText != null ? subtitleText.text : string.Empty;
         public float IntroFadeAlpha => introFadeGroup != null ? introFadeGroup.alpha : 0f;
 
         [Header("References (Auto-resolved if unassigned)")]
@@ -130,6 +139,7 @@ namespace DeadSignal.UI
             LoreNotePickup.OnLoreNoteOpened += HandleNoteOpened;
             GameEvents.OnStalkerStateChanged += HandleStalkerStateChanged;
             GameEvents.OnToastMessage += ShowToast;
+            DeadSignal.Audio.AdaptiveAudioMixer.OnSubtitleRequested += ShowSubtitle;
             if (GameStateManager.Instance != null)
             {
                 GameStateManager.Instance.OnStateChanged += HandleGameStateChanged;
@@ -141,6 +151,7 @@ namespace DeadSignal.UI
             LoreNotePickup.OnLoreNoteOpened -= HandleNoteOpened;
             GameEvents.OnStalkerStateChanged -= HandleStalkerStateChanged;
             GameEvents.OnToastMessage -= ShowToast;
+            DeadSignal.Audio.AdaptiveAudioMixer.OnSubtitleRequested -= ShowSubtitle;
             if (GameStateManager.Instance != null)
             {
                 GameStateManager.Instance.OnStateChanged -= HandleGameStateChanged;
@@ -234,6 +245,18 @@ namespace DeadSignal.UI
                 }
             }
 
+            if (_subtitleTimer > 0f && subtitleGroup != null)
+            {
+                _subtitleTimer = Mathf.Max(0f, _subtitleTimer - Time.unscaledDeltaTime);
+                float targetAlpha = _subtitleTimer > 0.4f ? 1f : Mathf.Clamp01(_subtitleTimer / 0.4f);
+                subtitleGroup.alpha = Mathf.MoveTowards(subtitleGroup.alpha, targetAlpha, Time.unscaledDeltaTime * 7f);
+                if (_subtitleTimer <= 0.001f)
+                {
+                    subtitleGroup.alpha = 0f;
+                    subtitleGroup.gameObject.SetActive(false);
+                }
+            }
+
             UpdateStaminaBar();
             UpdateChaseVignette();
         }
@@ -249,6 +272,23 @@ namespace DeadSignal.UI
             toastGroup.gameObject.SetActive(true);
             toastGroup.alpha = 0.01f;
             _toastTimer = 2.1f;
+        }
+
+        public void ShowSubtitle(string message, float duration)
+        {
+            if (string.IsNullOrEmpty(message) || subtitleGroup == null || subtitleText == null)
+            {
+                return;
+            }
+            if (PlayerPrefs.GetInt("DS_Subtitles", 1) == 0)
+            {
+                return;
+            }
+
+            subtitleText.text = message;
+            subtitleGroup.gameObject.SetActive(true);
+            subtitleGroup.alpha = 0.01f;
+            _subtitleTimer = Mathf.Max(1.8f, duration);
         }
 
         public void TriggerIntroFade()

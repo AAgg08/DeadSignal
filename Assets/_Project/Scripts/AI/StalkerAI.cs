@@ -716,6 +716,10 @@ namespace DeadSignal.AI
                     _agent.isStopped = true;
                     PlayAlertCue();
                     AudioManager.Instance?.PlayStalkerRaspBreathAtPoint(transform.position + Vector3.up * 1.55f, 0.85f, 15f);
+                    if (_vision != null && _vision.PlayerStealth != null && _vision.PlayerStealth.IsHidden && _vision.DistanceToPlayer <= 4.5f)
+                    {
+                        AdaptiveAudioMixer.Instance?.TriggerBark("locker_near");
+                    }
                     ResetWatchdog();
                 }
                 return;

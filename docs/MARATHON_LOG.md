@@ -7,9 +7,9 @@
 | Phase | Goal | Commit | Tag | Status | Notes / Fallbacks |
 | :---: | :--- | :---: | :---: | :---: | :--- |
 | 12 | Psychological Dread, Dead Air, Wrongness & Audio Occlusion | `c4b1529` | `phase-12` | done | `deadAir=True`, `shift=0->1->2->3->0`, `occHz` LPF active |
-| 13 | Environmental Storytelling, Live CCTV Feeds & Verticality | committing | `phase-13` | done | `placed=14`, `cctv=2`, `fans=4`, `cols=0`, `floating=0`, `static 0.39->0.62`, `listeners=1` |
-| 14 | FP Viewmodel, Blender Creature Animations & CaughtSequence | pending | `phase-14` | pending | — |
-| 15 | Voiced PA/Barks, Surface Footsteps & 5-Stem Adaptive Mixer | pending | `phase-15` | pending | — |
+| 13 | Environmental Storytelling, Live CCTV Feeds & Verticality | `3ca9a02` | `phase-13` | done | `placed=14`, `cctv=2`, `fans=4`, `cols=0`, `floating=0`, `static 0.39->0.62`, `listeners=1` |
+| 14 | FP Viewmodel, Blender Creature Animations & CaughtSequence | `726fce8` | `phase-14` | done | `states=7/7`, `vmActive=True`, Blender `FP_FlashlightViewmodel.fbx` + `Subject04_Animated.fbx` (`170` curves/clip), `1.8s` strobe CaughtSequence, `[R]` restart |
+| 15 | Voiced PA/Barks, Surface Footsteps & 5-Stem Adaptive Mixer | committing | `phase-15` | done | `steps=12/12`, `stems=5/5`, `pa=4/4`, `barks=4/4`, `subtitle=True`, `surf=(WetConcrete,SteelGrate,LabTile,VentDuct)`, `listeners=1`, `0` runtime errors/warnings |
 | 16 | In-Engine Cutscenes, Blueprint Map, RE Rank & Settings UI | pending | `phase-16` | pending | — |
 | 17 | Custom URP HLSL Shaders, Lighting & GPU Instancing | pending | `phase-17` | pending | — |
 | 18 | AI Stress-Test, Soak Test & Performance Profiling | pending | `phase-18` | pending | — |

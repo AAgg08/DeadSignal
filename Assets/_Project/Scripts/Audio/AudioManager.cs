@@ -103,6 +103,8 @@ namespace DeadSignal.Audio
         private float _targetPlayerBreathIntensity;
         private float _footstepSuppressRemaining;
         private Coroutine _duckRoutine;
+        private SurfaceFootstepSystem _surfaceSteps;
+        private Transform _playerTransform;
 
         private void Awake()
         {
@@ -360,6 +362,21 @@ namespace DeadSignal.Audio
         public void PlayFootstep(float volume = 0.5f)
         {
             float scale = _footstepSuppressRemaining > 0f ? 0.30f : 1.0f;
+            if (_surfaceSteps == null) _surfaceSteps = GetComponent<SurfaceFootstepSystem>();
+            if (_playerTransform == null)
+            {
+                GameObject p = GameObject.FindWithTag("Player");
+                if (p != null) _playerTransform = p.transform;
+            }
+            if (_surfaceSteps != null && _playerTransform != null)
+            {
+                AudioClip sc = _surfaceSteps.GetRandomClip(_surfaceSteps.DetectSurface(_playerTransform.position));
+                if (sc != null)
+                {
+                    PlayOneShotRandomized(sc, volume * scale);
+                    return;
+                }
+            }
             PlayOneShotRandomized(_footstepClip, volume * scale);
         }
 
@@ -437,7 +454,8 @@ namespace DeadSignal.Audio
             src.maxDistance = Mathf.Max(2f, maxDistance);
             src.rolloffMode = AudioRolloffMode.Linear;
             src.pitch = Random.Range(minPitch, maxPitch);
-            src.volume = Mathf.Clamp01(volume) * sfxMasterVolume;
+            float sfxSetting = AdaptiveAudioMixer.Instance != null ? AdaptiveAudioMixer.Instance.SfxVol : 1f;
+            src.volume = Mathf.Clamp01(volume) * sfxMasterVolume * sfxSetting;
             src.Play();
             Destroy(temp, clip.length / Mathf.Max(0.25f, src.pitch) + 0.05f);
         }
@@ -545,8 +563,9 @@ namespace DeadSignal.Audio
                 return;
             }
 
+            float sfxSetting = AdaptiveAudioMixer.Instance != null ? AdaptiveAudioMixer.Instance.SfxVol : 1f;
             sfxSource.pitch = randomizePitch ? Random.Range(minPitch, maxPitch) : 1f;
-            sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume) * sfxMasterVolume);
+            sfxSource.PlayOneShot(clip, Mathf.Clamp01(volume) * sfxMasterVolume * sfxSetting);
         }
 
         private static void ReleaseClip(ref AudioClip clip)

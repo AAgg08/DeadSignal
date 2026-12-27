@@ -42,6 +42,7 @@ namespace DeadSignal.Gameplay
             inv.AddKeyItem(itemType);
             AudioManager.Instance?.PlayPowerCellChime(0.65f);
             GameEvents.EmitToast(itemType == KeyItemType.Keycard ? "KEYCARD ACQUIRED" : "CROWBAR ACQUIRED");
+            if (itemType == KeyItemType.Crowbar) AdaptiveAudioMixer.Instance?.TriggerBark("crowbar");
             gameObject.SetActive(false);
         }
     }
