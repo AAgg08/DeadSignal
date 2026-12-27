@@ -91,3 +91,15 @@
 5. **macOS FMOD Historical Logs:** Unity Editor occasionally logs 1–2 benign `FMOD failed to switch back to normal output` / audio device messages during domain reloads — zero script errors.
 6. **Zero Paid API Keys Configured:** `.env` has no API keys (`GEMINI`, `ELEVENLABS`, `TRIPO`, `MESHY` unset; `.env` is gitignored).
 7. **Unity Pipeline CLI Flag:** Always pass `--project-path /Users/aryanaggarwal/Projects/DeadSignal --caller plugin --skill unity-pipeline`.
+
+
+## Phases 12–20 — Director's Cut (`v2.0`) Additions
+- **Phase 12 (`c4b1529`):** `FacilityShiftController.cs` (`0→1→2→3→reset`), `Dead Air` silence beats (`ScareDirector`), dynamic `Audio_PlayerBreath` + wall-occluded `AudioLowPassFilter` (`StalkerAI`), rare flashlight stutters (`ProximityGlitchEffect`).
+- **Phase 13 (`3ca9a02`):** `10` Poly Haven props (`51` total), `CRTMonitorScanline.shader`, `SecurityMonitorFeed.cs` (`9 Hz`, `320×180`, no `AudioListener`), `RotatingFan.cs`, 5 storytelling beats (`Level_Phase13_Story`).
+- **Phase 14 (`726fce8`):** Blender `FP_FlashlightViewmodel.fbx` + `ViewmodelController.cs`, `Subject04_Animated.fbx` (`7` NLA skeletal clips, `AlwaysAnimate`, valid Avatar), `1.8 s` strobe `CaughtSequence`, `[R]` quick restart.
+- **Phase 15 (`8f358bc`):** `SurfaceFootstepSystem.cs` (`12` WAVs), `AdaptiveAudioMixer.cs` (`5` stems, `4` PA, `4` Mara barks, delayed cell 3 bark, `Subtitle_Banner` in `GameHUD`).
+- **Phase 16 (`3805c35`):** `RunStatsTracker.cs` (`S+`–`C`), `IntroCutsceneDirector.cs` (`6.6 s` clear Hub spline), `EndingCutsceneDirector.cs` (`8.4 s` elevator + epilogue + bang), `BlueprintMapUI.cs` (`station_kestrel_blueprint.png`, `Tab`/`M`, `7` sectors), `SettingsMenuUI.cs` (`PlayerPrefs` + `Credits_Panel`).
+- **Phase 17 (`2e37330`):** `WetFloorRipples.shader`, `ContainmentGlass.shader`, `HorrorStaticVignette.shader`, `108` GPU-instanced Lit materials, `v2.0` title footer.
+- **Phase 18 (`4bcd3f1`):** `docs/BENCHMARKS.md` — `71/71 PASS`, `2.45 ms` avg / `4.18 ms` p95 (`Apple M4`), `0.27 MB` GC / 180 frames.
+- **Phase 19 (`75ba33e`):** `16` `v2_*.jpg` (`0.52 MB`), 2 critique passes (radial `chaseVignette` sprite, edge-only `HorrorStaticVignette`, opaque `Settings_Card`, clean East Lab reveal).
+- **Phase 20 (`v2.0-capcom-director-cut`):** `docs/ARCHITECTURE.md`, `docs/ENGINEERING_HIGHLIGHTS.md`, `DeadSignal_v2_Trailer.mp4`, `docs/media/dead_signal_preview.gif`, Universal macOS `.app` release.

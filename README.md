@@ -1,81 +1,63 @@
-# DEAD SIGNAL
+# DEAD SIGNAL — Director's Cut (v2.0)
 
-**A single-player, first-person survival horror escape vertical slice built in Unity 6 URP (`6000.0.85f2`).**  
-Set inside abandoned relay bunker **Station Kestrel — Sub-Level 4**, *Dead Signal* pairs *Resident Evil*-inspired environmental storytelling and resource progression with *Alien: Isolation*-style acoustic stealth, intercept AI, and dynamic tension pacing.
+**A single-player, first-person survival horror escape vertical slice engineered in Unity 6 URP (`6000.0.85f2`).**  
+Set inside abandoned relay bunker **Station Kestrel — Sub-Level 4**, *Dead Signal* blends *Resident Evil*-inspired environmental storytelling, 2.39:1 in-engine cutscenes, and escape progression with *Alien: Isolation*-style acoustic stealth, intercept AI, weaponized silence, and dynamic tension pacing.
 
-> **Playable macOS Build (Universal `arm64` + `x86_64`):** Download `DeadSignal-v1.1-macOS-arm64.zip` from [**GitHub Releases**](https://github.com/AAgg08/DeadSignal/releases/tag/v1.1-capcom-portfolio).  
-> **External Budget:** **`$0.00`** — Built using Unity 6 URP, C#, Blender 5.3.1, FFmpeg, verified CC0 3D/PBR assets, and local Apache-2.0 Kokoro neural audio.
+![Dead Signal Preview](docs/media/dead_signal_preview.gif)
 
----
-
-## Showcase Gallery (`1920×1080`)
-
-| Title Screen (Live Drifting Hub Camera) | Subject-04 (Blender-Rigged, 36k Tris, 2K PBR) |
-| :---: | :---: |
-| ![Title Screen](docs/screenshots/capcom_title.jpg) | ![Subject-04 Close-Up](docs/screenshots/capcom_stalker_closeup.jpg) |
-
-| Locker Peek (Betrayal & Stare AI) | Corridor Gaze Jumpscare |
-| :---: | :---: |
-| ![Locker Peek](docs/screenshots/capcom_locker_peek.jpg) | ![Gaze Jumpscare](docs/screenshots/capcom_gaze_scare.jpg) |
-
-| West Medbay | North Storage |
-| :---: | :---: |
-| ![West Medbay](docs/screenshots/capcom_medbay.jpg) | ![North Storage](docs/screenshots/capcom_storage.jpg) |
-
-| East Lab (Containment Pod & Specimen) | Main Hub |
-| :---: | :---: |
-| ![East Lab](docs/screenshots/capcom_eastlab.jpg) | ![Main Hub](docs/screenshots/capcom_hub.jpg) |
+> **Playable macOS Build (Universal `arm64` + `x86_64`) & 48 s Trailer:** Download `DeadSignal-v2.0-DirectorCut-macOS-Universal.zip` and `DeadSignal_v2_Trailer.mp4` from [**GitHub Releases (`v2.0-capcom-director-cut`)**](https://github.com/AAgg08/DeadSignal/releases/tag/v2.0-capcom-director-cut).  
+> **External Budget:** **`$0.00`** — Built using Unity 6 URP, C#, Blender `5.3.1`, FFmpeg, CC0 Poly Haven & Grab3D assets, Apache-2.0 Kokoro neural voice synthesis, and SIL OFL typography.
 
 ---
 
-## Technical Architecture
+## Director's Cut Showcase (`v2.0`)
 
-Everything is decoupled across clean C# namespaces under `Assets/_Project/Scripts/` communicating through a static event bus (`GameEvents.cs`) and serialized Inspector references — zero `FindObjectOfType` polling in `Update()` and zero missing scripts.
+| Live-Camera Title Screen | 2.39:1 In-Engine Intro Cutscene |
+| :---: | :---: |
+| ![Title Screen](docs/screenshots/v2_01_title.jpg) | ![Intro Cutscene](docs/screenshots/v2_02_intro_letterbox.jpg) |
 
-```text
-Assets/_Project/
-├── Scripts/
-│   ├── Core/      GameEvents, GameInput (New Input System), GameStateManager, GameDifficultyConfig (SO), DebugOverlay (F3)
-│   ├── Audio/     ProceduralAudioGenerator, AudioManager (ducking, drone, heartbeat, reverb, voice logs)
-│   ├── Player/    FirstPersonController, FlashlightController (channel-combined flicker), NoiseEmitter, PlayerInteractor, PlayerStealthState
-│   ├── AI/        StalkerAI (FSM + Smart Hunter), StalkerVision (3-ray LOS + Betrayal rule), StalkerHearing (wall attenuation)
-│   ├── Horror/    ScareDirector, GazeJumpscare, LightFlicker, ProximityGlitchEffect, AmbientScareSpawner, SparkBurstController, ChasePostFX
-│   ├── Gameplay/  IInteractable, PlayerInventory, PowerCellPickup, KeyItemPickup, KeycardDoor, OneWayLatchDoor,
-│   │              CrowbarVent, CrowbarCabinet, PowerPanel, ExitDoor, ExitWinTrigger, HidingSpot, LoreNotePickup
-│   └── UI/        TitleCameraDirector, GameHUD, MenuController, CutscenePlayer
-├── Shaders/       VolumetricLightShaft.shader (3-card crossed Gaussian-bell soft shafts)
-├── Data/          Difficulty/{Story,Standard,Nightmare}.asset (ScriptableObject presets)
-├── Audio/         Mastered Kokoro voice logs + layered bunker ambience, metal groan & rasp breath SFX
-├── Imports/       Blender-rigged Subject04_Hero/Scare + CC0 Poly Haven industrial/medical/lab FBX scans
-├── Textures/      2K CC0 Poly Haven PBR sets (BaseMap, NormalMap, URP MaskMap, Parallax Height)
-└── Editor/        Modular, idempotent asset/scene builders + one-click ARM64 macOS BuildPipelineTool
-```
+| Subject-04 Close-Up (`Chase_Sprint`, 16-Bone Rig) | Locker Slit Peek (Betrayal & Stare AI) |
+| :---: | :---: |
+| ![Subject-04 Close-Up](docs/screenshots/v2_11_stalker_closeup.jpg) | ![Locker Peek](docs/screenshots/v2_12_locker_peek.jpg) |
+
+| East Lab (Fresnel Containment Glass & Reveal) | Stage 3 Red Alarm Lockdown |
+| :---: | :---: |
+| ![East Lab Glass](docs/screenshots/v2_10_eastlab_glass.jpg) | ![Hub Alarm Stage 3](docs/screenshots/v2_13_hub_alarm_stage3.jpg) |
+
+| Animated Wet Floor Ripples (`HLSL`) | Live 9 Hz CRT CCTV Security Feed |
+| :---: | :---: |
+| ![Wet Floor Ripples](docs/screenshots/v2_03_hub_ripples.jpg) | ![CCTV Hub](docs/screenshots/v2_05_cctv_hub.jpg) |
+
+| West Medbay | North Storage & Power Cell 1 |
+| :---: | :---: |
+| ![West Medbay](docs/screenshots/v2_08_medbay.jpg) | ![North Storage](docs/screenshots/v2_07_storage_racks.jpg) |
+
+| 1:1 Fog-of-War Blueprint Map (`Tab` / `M`) | Escaped Screen & RE Rank (`S+` to `C`) |
+| :---: | :---: |
+| ![Blueprint Map](docs/screenshots/v2_14_blueprint_map.jpg) | ![Escaped Rank](docs/screenshots/v2_15_escaped_rank.jpg) |
+
+| Persisted Settings Menu (`PlayerPrefs`) | Power Panel & Airlock Approach |
+| :---: | :---: |
+| ![Settings Menu](docs/screenshots/v2_16_settings.jpg) | ![Power Panel](docs/screenshots/v2_04_power_panel.jpg) |
 
 ---
 
-## Engineering Highlights
+## Verified Highlights & Engineering Docs
 
-### 1. Sound-Reactive Smart Hunter AI (`DeadSignal.AI`)
-- **Finite State Machine:** `Patrol → Investigate → Search → Chase → Catching → Caught` on a baked `NavMeshSurface` (`0.45 m` agent radius, `2.00 m` height, `Not Walkable` Crowbar Vent shortcut).
-- **Wall-Attenuated Hearing:** `StalkerHearing` raycasts `Environment` walls per noise event (`0.70^walls`, floored at `0.40`) so footsteps fade realistically behind concrete while loud doors, vents, and power cells pull attention across wings.
-- **3-Ray Line-of-Sight & Betrayal Rule:** `StalkerVision` checks Head/Chest/Feet rays scaled by crouch and flashlight state. Hiding inside a steel locker while `Chase` has active LOS triggers `WatchedEnteringHiding`.
-- **Smart Hunter Behaviors (`Alien: Isolation`-inspired):**
-  - **Room & Waypoint Heatmap Memory:** Prevents corridor ping-ponging by prioritizing least-recently-visited nodes.
-  - **Velocity-Intercept Prediction:** When LOS breaks during `Chase`, extrapolates player velocity `0.8–1.2 s` ahead toward doorway/loop nodes.
-  - **Hiding Locker Check:** Entering `Search` within `6.0 m` of a locker makes Subject-04 walk up, pause facing the door slit for `1.85 s`, play a 3D wet rasping breath, and scan left/right before departing.
-  - **Dynamic Pacing & Escalation:** Gentle anti-cheese linger bias after `16 s` in one zone (never cheats vision or teleports), dynamic East Lab waypoint expansion (`10 → 16`) on door unlock, and speed escalation per installed Power Cell (`2.20 / 3.80 / 5.10 → 3.25 / 4.85 / 6.15 m/s` on `STANDARD`).
-- **Articulated Skinned Rig:** `Subject04_Hero.fbx` was decimated (`800k → 36k` tris), graded to wet necrotic 2K PBR, auto-weighted to a 16-bone armature (`30,431 / 30,479` vertices) in **Blender 5.3.1**, and procedurally animated with twitchy head tilts, chest breathing, uneven clawed arm swings, forward chase lean, and bipedal stride bones.
+- **[Architecture & Diagrams (`docs/ARCHITECTURE.md`)](docs/ARCHITECTURE.md)** — Mermaid namespace architecture, `StalkerAI` FSM, layer/tag contract, and `FacilityShiftController` escalation flow.
+- **[Engineering Highlights (`docs/ENGINEERING_HIGHLIGHTS.md`)](docs/ENGINEERING_HIGHLIGHTS.md)** — Portfolio brief covering Smart Hunter AI, 4 Metal-safe HLSL shaders, Blender rigging, adaptive audio, and UX systems.
+- **[Measured Benchmarks (`docs/BENCHMARKS.md`)](docs/BENCHMARKS.md)** — **`71 / 71 PASS`** automated Play Mode checks, **`2.45 ms` avg / `4.18 ms` p95** (`408.8 FPS` unthrottled Editor Play Mode, Apple M4), **`0.27 MB` GC delta / 180 frames**, **`3/26` shadow lights**.
+- **[Asset & Tool Licenses (`docs/ASSET_LICENSES.md`)](docs/ASSET_LICENSES.md)** — Strict `$0.00` CC0 / Apache-2.0 / SIL OFL ledger.
+- **[Development Log (`docs/MARATHON_LOG.md`)](docs/MARATHON_LOG.md)** — Phase-by-phase marathon commits `phase-12` → `v2.0-capcom-director-cut`.
 
-### 2. URP Rendering, Cinematography & Audio
-- **Lighting & Color Separation:** Cold steel-blue shadow fill (`#0D1117` ambient, zero skybox bleed), warm sodium-amber practicals, piercing cyan objective pools (`PowerCell`, East Lab containment pod), and restrained crimson threat accents.
-- **Depth & Material Fidelity:** 2K CC0 Poly Haven PBR textures with URP `MaskMap` (Metallic/AO/Smoothness wet floor puddles), `_PARALLAXMAP` height relief (`0.032`), high-quality URP `ScreenSpaceAmbientOcclusion` (SSAO), 4 Box-Projected `256px` HDR `ReflectionProbe`s, and custom crossed Gaussian-bell volumetric shafts (`VolumetricLightShaft.shader`).
-- **Dynamic Camera & Post-FX:** ACES Tonemapping, Bloom, LiftGammaGain, Film Grain, `1.2 s` fade-from-black intro beat (`PLAY`), tactile door/crowbar/panel micro-impulses, `0.15 s` power-surge light dips & spark bursts per installed cell, pickup toast banners, idle breathing micro-sway, head-bob, strafe micro-roll, FOV-punching gaze scares, and tension-driven `ChasePostFX` (`ChromaticAberration 0.08 → 0.28`, `Vignette 0.28 → 0.44`, guaranteed clean restore on exit/pause/restart).
-- **Local `$0.00` Voiced Audio Logs & Acoustic Space:** Three narrated `LoreNotePickup` recordings synthesized offline with **Kokoro-ONNX v1.0** (Apache 2.0) and mastered via **FFmpeg** (bandpass `240–3600 Hz`, compression, tape hiss, radio clicks, bunker echo), plus 8 spatial `AudioReverbZone`s, layered metallic hull groans, wet creature breath, and runtime-synthesized SFX (`ProceduralAudioGenerator.cs`).
-
-### 3. Data-Driven Difficulty & Tooling
-- `GameDifficultyConfig` `ScriptableObject` presets (`STORY`, `STANDARD`, `NIGHTMARE`) selectable directly on the live-camera Title Screen.
-- Built-in `F3` `DebugOverlay` displaying live FSM state, tension floor, cooldown, distance, active waypoints, stamina, noise radius gizmo, and inventory.
-- `BuildPipelineTool.cs` compiles standalone macOS `.app` builds in one click.
+### What's New in `v2.0` (Phases 12 → 20)
+- **Psychological Dread & Escalation (`Phase 12`):** `Dead Air` silence beats, dynamic player breathing (`Audio_PlayerBreath`), live wall-occluded `AudioLowPassFilter` (`~550 Hz` behind concrete vs `22 kHz` LOS), and `FacilityShiftController` (`0→1→2→3` wrongness prop shifts, `1.8 s` rolling blackout, red alarm lockdown).
+- **Environmental Storytelling & Live CCTV (`Phase 13`):** 5 authored room beats across `51` CC0 Poly Haven models, 4 rotating ceiling fans, shattered lab glass, and 2 manually rendered `9 Hz` `320×180` CRT CCTV stations (`0` duplicate `AudioListener`s).
+- **Blender Viewmodel & Skeletal Creature Clips (`Phase 14`):** 25-part gloved tactical flashlight viewmodel (`FP_FlashlightViewmodel.fbx`) + 7 NLA-pushed skeletal clips on `Subject04_Animated.fbx` (`170` curves/clip, verified `Forearm_R` bone deformation) + `1.8 s` strobe `CaughtSequence` + `[R]` quick restart.
+- **5-Stem Adaptive Audio & Voice Drama (`Phase 15`):** 5 seamless looping stems (`AdaptiveAudioMixer`), 12 surface-aware footstep WAVs (`WetConcrete`, `SteelGrate`, `LabTile`, `VentDuct`), 4 Kokoro-ONNX PA announcements, 4 Mara reactive barks, and a toggleable subtitle banner.
+- **Cutscenes, Map, Rank & Settings (`Phase 16`):** 2.39:1 `IntroCutsceneDirector` (`6.6 s`) & `EndingCutsceneDirector` (`8.4 s`, epilogue PA twist + roof bang), exact-scale 7-sector Fog-of-War `BlueprintMapUI` (`Tab`/`M`), `RunStatsTracker` (`S+`–`C` rank), `CREDITS` modal, and `PlayerPrefs`-persisted `SettingsMenuUI`.
+- **Custom Metal-Safe URP HLSL Shaders (`Phase 17`):** `WetFloorRipples.shader`, `ContainmentGlass.shader`, `HorrorStaticVignette.shader`, `CRTMonitorScanline.shader`, plus GPU instancing enabled across `108` Lit prop materials.
+- **Hardened QA & Visual Audit (`Phases 18–19`):** `71/71` soak checks + 16-shot PIL pixel audit & 2 critique-and-fix passes (edge-only static, transparent-center radial chase vignette, opaque settings modal, zero double-scare overlap).
 
 ---
 
@@ -89,19 +71,13 @@ Assets/_Project/
 | Crouch / Vent Traversal | `C` or `Left Control` |
 | Toggle Flashlight | `F` |
 | Interact / Hide / Read Log | `E` |
-| Pause / Dismiss Note | `Esc` |
-| Toggle Dev Telemetry Overlay | `F3` |
-
----
+| Tactical Blueprint Map | `Tab` or `M` |
+| Skip Cutscene | `Space` or `Esc` |
+| Pause / Close Menu | `Esc` |
+| Quick Restart (`Caught` / `Escaped`) | `R` |
+| Dev Telemetry Overlay | `F3` |
 
 ## Building from Source
-1. Open `/Users/aryanaggarwal/Projects/DeadSignal` (this repo root) in **Unity `6000.0.85f2`** (`arm64`) with URP.
-2. Open `Assets/_Project/Scenes/DeadSignal_Main.unity` (registered at Build Index `0`).
-3. Play directly in Editor, or run **`DeadSignal → Build macOS App (ARM64)`** to output `Builds/macOS/DeadSignal.app`.
+Open `/Users/aryanaggarwal/Projects/DeadSignal` in **Unity `6000.0.85f2`** (`arm64`, URP) with `DeadSignal_Main.unity` at Build Index `0`, then run **`DeadSignal → Build macOS App (ARM64)`** to produce a Universal (`arm64` + `x86_64`) `Builds/macOS/DeadSignal.app`.
 
-### Asset & Tool Credits (`$0.00` Spend)
-- **3D Props & 2K PBR Textures:** [Poly Haven](https://polyhaven.com/) (CC0 1.0 Public Domain)
-- **Creature Base Sculpt (`Subject-04`):** [Grab3D](https://grab3d.com/) `horror-monster` (CC0 1.0 Public Domain; origin disclosed by Grab3D as AI-assisted Meshy base cleaned in Blender — decimated to 36k tris, re-textured, and bone-rigged locally in Blender 5.3.1 for *Dead Signal*)
-- **Voiced Audio Logs:** [Kokoro-ONNX v1.0](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0, synthesized locally) + FFmpeg analog radio mastering
-- **Typography:** Barlow Condensed & IBM Plex Mono (SIL Open Font License 1.1)
-- **Procedural SFX, Architecture, Shaders & C# Systems:** Custom authored for *Dead Signal*
+*macOS Launch Tip:* Because the portfolio build is unsigned, right-click **`DeadSignal.app`** → **Open** (or run `xattr -dr com.apple.quarantine DeadSignal.app`) on first launch if Gatekeeper prompts.
