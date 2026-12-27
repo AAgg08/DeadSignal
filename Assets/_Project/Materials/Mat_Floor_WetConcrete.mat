@@ -43,11 +43,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 33e23a9956fb94168b0b74a086663c27, type: 3}
+        m_Texture: {fileID: 2800000, guid: 603cf3c1545c5449a9a4075fcd03f029, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 0780a7e6cb3c1410eae0a4f1e77d8b8a, type: 3}
+        m_Texture: {fileID: 2800000, guid: b7cfeb545d2aa491c90eb701fb0080c7, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
@@ -67,19 +67,19 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 33e23a9956fb94168b0b74a086663c27, type: 3}
+        m_Texture: {fileID: 2800000, guid: 603cf3c1545c5449a9a4075fcd03f029, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
-        m_Texture: {fileID: 2800000, guid: 370d930b6a37a4d2cba7318827e7110e, type: 3}
+        m_Texture: {fileID: 2800000, guid: 3031432a0c92c4043936a3f6418dba51, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 2800000, guid: c4a7374f579634824bfead4ab44d4ab5, type: 3}
+        m_Texture: {fileID: 2800000, guid: 3031432a0c92c4043936a3f6418dba51, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ParallaxMap:
-        m_Texture: {fileID: 2800000, guid: 172a806d9cf4e4aef8fe4f40ffd155d3, type: 3}
+        m_Texture: {fileID: 2800000, guid: c830581aca2b74b3dae175e932e7ba6b, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _SpecGlossMap:
@@ -105,7 +105,7 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _BumpScale: 1.45
+    - _BumpScale: 1.55
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
@@ -119,8 +119,8 @@ Material:
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _Metallic: 1
-    - _OcclusionStrength: 1
-    - _Parallax: 0.028
+    - _OcclusionStrength: 0.92
+    - _Parallax: 0.032
     - _QueueOffset: 0
     - _ReceiveShadows: 1
     - _Smoothness: 1
@@ -132,8 +132,8 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.58, g: 0.6, b: 0.62, a: 1}
-    - _Color: {r: 0.58, g: 0.6, b: 0.62, a: 1}
+    - _BaseColor: {r: 0.56, g: 0.59, b: 0.63, a: 1}
+    - _Color: {r: 0.56, g: 0.59, b: 0.63, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

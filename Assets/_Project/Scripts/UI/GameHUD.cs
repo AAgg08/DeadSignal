@@ -72,6 +72,14 @@ namespace DeadSignal.UI
         [SerializeField, Tooltip("Note body Text.")]
         private Text noteBodyText;
 
+        [SerializeField, Tooltip("Optional CanvasGroup on notePanel for smooth fade-in.")]
+        private CanvasGroup noteCanvasGroup;
+
+        [SerializeField, Tooltip("Optional indicator shown while a voiced audio log is playing.")]
+        private GameObject audioLogIndicator;
+
+        private bool _hasHeldCell;
+
         [Header("References (Auto-resolved if unassigned)")]
         [SerializeField] private FirstPersonController playerController;
         [SerializeField] private PlayerInteractor playerInteractor;
@@ -150,6 +158,15 @@ namespace DeadSignal.UI
         {
             if (_noteOpen)
             {
+                if (noteCanvasGroup != null)
+                {
+                    noteCanvasGroup.alpha = Mathf.MoveTowards(noteCanvasGroup.alpha, 1f, Time.unscaledDeltaTime * 4.2f);
+                }
+                if (audioLogIndicator != null)
+                {
+                    bool vPlaying = DeadSignal.Audio.AudioManager.Instance != null && DeadSignal.Audio.AudioManager.Instance.IsVoiceLogPlaying;
+                    audioLogIndicator.SetActive(vPlaying);
+                }
                 if (IsNoteDismissPressed())
                 {
                     CloseNote();
@@ -160,6 +177,12 @@ namespace DeadSignal.UI
             if (GameStateManager.Instance != null && !GameStateManager.Instance.IsPlaying)
             {
                 return;
+            }
+
+            if (_hasHeldCell && cellsText != null)
+            {
+                float p = 0.72f + 0.28f * (0.5f + 0.5f * Mathf.Sin(Time.time * 3.6f));
+                cellsText.color = Color.Lerp(new Color(0.86f, 0.90f, 0.92f, 0.9f), new Color(0.32f, 0.92f, 0.96f, 1f), p);
             }
 
             UpdateStaminaBar();
@@ -195,6 +218,7 @@ namespace DeadSignal.UI
             }
             if (notePanel != null)
             {
+                if (noteCanvasGroup != null) noteCanvasGroup.alpha = 0f;
                 notePanel.SetActive(true);
             }
         }
@@ -244,6 +268,11 @@ namespace DeadSignal.UI
             if (cellsText != null)
             {
                 cellsText.text = $"CELLS: {playerInventory.PowerCellsInstalled}/3  (HELD: {playerInventory.PowerCellsHeld})";
+                _hasHeldCell = playerInventory.PowerCellsHeld > 0;
+                if (!_hasHeldCell)
+                {
+                    cellsText.color = new Color(0.86f, 0.90f, 0.92f, 0.88f);
+                }
             }
             if (keycardBadge != null)
             {

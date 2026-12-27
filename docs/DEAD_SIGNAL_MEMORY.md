@@ -5,8 +5,8 @@
 ## Project Basics
 - **Path:** `/Users/aryanaggarwal/Projects/DeadSignal`
 - **Engine:** Unity `6000.0.85f2` (`arm64`), URP `17.0.4`, Input System `1.20.0`, AI Navigation `2.0.15`, Pipeline `1.2.0`
-- **GitHub:** `https://github.com/AAgg08/DeadSignal` (private, `origin/main`)
-- **External Spend:** **`$0.00`** (all assets are CC0 Poly Haven PBR + local procedural C# geometry/textures/audio)
+- **GitHub:** `https://github.com/AAgg08/DeadSignal` (public, `origin/main`)
+- **External Spend:** **`$0.00`** (CC0 Poly Haven PBR/FBX + CC0 Grab3D creature + Apache-2.0 local Kokoro TTS + OFL fonts + Blender/FFmpeg + procedural C#)
 - **Primary Scene:** `Assets/_Project/Scenes/DeadSignal_Main.unity` (`EditorBuildSettings.scenes[0]`, `enabled = true`)
 - **Build Tool:** `Assets/_Project/Editor/BuildPipelineTool.cs` → `DeadSignal → Build macOS App (ARM64)` (`Builds/macOS/DeadSignal.app`, gitignored)
 
@@ -68,6 +68,14 @@
 - **Editor Builders (`Assets/_Project/Editor/`):** `TextureGenUtility.cs`, `DeadSignalAutoImporter.cs`, `Phase7BDressingBuilder.cs`, `ProceduralHeroAssets.cs`, `Phase7CHeroBuilder.cs`, `Phase7DAtmosphereBuilder.cs`, `Phase8SetupBuilder.cs`, `Phase9NonBoxyUpgradeBuilder.cs`, `BuildPipelineTool.cs`.
 - **Rendering & CC0 Props (Phase 9):** `PC_Renderer.asset` URP `ScreenSpaceAmbientOcclusion` (`Intensity=1.15`, `Radius=0.45`, `DirectLightingStrength=0.55`, `Samples=High`), `Mat_Floor_WetConcrete` `_PARALLAXMAP` height relief (`height.png`, `_Parallax=0.028`), `4/4` Box-Projected `256px` `ReflectionProbe`s, `7` CC0 Poly Haven 1k FBX models (`Assets/_Project/Imports/PolyHaven_CC0/` — `23` upright grounded instances, `0` colliders, `0` on `Environment`), `decal_rust_drip`/`decal_scuff_dirt` grime layers. Note: preserve Blender FBX `nativeScale` (`100×`) & `nativeRot` (`-90° X`) when instantiating!
 - **Asset Studio (`Tools/AssetStudio/`):** `asset_manifest.json`, `run_pipeline.py`, `manual_queue.md`, `founder_visual_audit.md`.
+
+## Phase 10 — Capcom Portfolio Showcase Assets & Wiring
+- **Blender-Rigged Subject-04 (`Assets/_Project/Imports/Subject04_Hero/`):** `Subject04_Hero.fbx` (`36k` tris, 16-bone armature, `30,431/30,479` auto-weighted verts, faces `+Z` at `lRot=(0,0,0)`), `Subject04_Scare.fbx` (`16.2k` tris static, upright at `lRot=(-90,0,0)`, deduplicated to 5 children per scare × 4 = `20`), 2K graded wet necrotic albedo/normal/MaskMap.
+- **2K CC0 Poly Haven PBR Sets (`Assets/_Project/Textures/PolyHaven_2K/`):** `Concrete_Weathered`, `Floor_WetConcrete` (wet puddle MaskMap + `_Parallax=0.032`), `Ceiling_RibbedSteel`, `RustedMetal` (dark oiled gunmetal `_BaseColor=(0.26,0.24,0.23)`), `Lab_Tile`, `Concrete_BunkerPanel`.
+- **34 CC0 Poly Haven Props (`Assets/_Project/Imports/PolyHaven_P10/`):** Placed `77` collider-free instances under `Level_Phase10_Props` replacing `11` hidden Phase 1 box `MeshRenderer`s (colliders & layer `8` preserved!). Note: `Hub_NoteStand_Barrel`, `Stor_Cell1_Barrel`, `EastLab_Pedestal_Barrel` seated at exact `maxY=0.855 m` matching `PowerCell_1/3` and `LoreNote_1`.
+- **Local Kokoro Neural Voice Logs & Horror SFX (`Assets/_Project/Audio/`):** `VoiceLogs/{log_01_hub,log_02_medbay,log_03_storage,mara_intro_radio}.wav` (FFmpeg radio mastered) + `SFX/{bunker_ambience_loop,bunker_metal_groan,stalker_rasp_breath}.wav` wired into `LoreNote_1/2/3` and `AudioManager`.
+- **UI & Fonts (`Assets/_Project/Fonts/`):** SIL OFL `BarlowCondensed-{Bold,Medium,SemiBold}.ttf`, `IBMPlexMono-Medium.ttf`, `Inter.ttf`; `TitleCameraDirector.cs` live drifting MainMenu camera; recruiter credits footer; `NoteReader` `CanvasGroup` fade-in + `AUDIO LOG PLAYING` indicator; `cellsText` pulse when holding cell.
+- **Showcase Gallery (`docs/screenshots/`):** 8 compressed `1920×1080` JPEGs embedded in `README.md`.
 
 ## Known Pitfalls & Notes
 1. **New Input System Only (`activeInputHandler = 1`):** Always use `InputSystemUIInputModule` and `GameInput` — never `UnityEngine.Input`.

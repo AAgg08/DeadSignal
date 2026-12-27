@@ -29,11 +29,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 619d12a752117462790e507de7c1c947, type: 3}
+        m_Texture: {fileID: 2800000, guid: e090c786e9c0f41d5b7740bf062c8d34, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 9e026433cfc714a539abbfb9152e50f5, type: 3}
+        m_Texture: {fileID: 2800000, guid: 1b9d01e622b434b9b9f8f80973fa8cf2, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
@@ -53,15 +53,15 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: 619d12a752117462790e507de7c1c947, type: 3}
+        m_Texture: {fileID: 2800000, guid: e090c786e9c0f41d5b7740bf062c8d34, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
-        m_Texture: {fileID: 2800000, guid: f5e0edc1eb1104393a672a6198755ba6, type: 3}
+        m_Texture: {fileID: 2800000, guid: 2a3ac314047cf4b55a42567fa1aa0eab, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 2800000, guid: 6adcdba8dabf94eb9bf7e7f6bbc54d93, type: 3}
+        m_Texture: {fileID: 2800000, guid: 2a3ac314047cf4b55a42567fa1aa0eab, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ParallaxMap:
@@ -91,7 +91,7 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _BumpScale: 1.38
+    - _BumpScale: 1.48
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
@@ -105,11 +105,11 @@ Material:
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _Metallic: 1
-    - _OcclusionStrength: 0.85
+    - _OcclusionStrength: 0.92
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _Smoothness: 0.75
+    - _Smoothness: 1
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1

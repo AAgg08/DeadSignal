@@ -134,7 +134,7 @@ namespace DeadSignal.Horror
             }
 
             Vector3 spawnPos = ComputePeripheralPosition();
-            int choice = Random.Range(0, 4);
+            int choice = Random.Range(0, 5);
 
             if (AudioManager.Instance != null)
             {
@@ -152,6 +152,9 @@ namespace DeadSignal.Horror
                     case 3:
                         AudioManager.Instance.PlayDistantFootstepAtPoint(spawnPos, 0.60f, 22f);
                         StartCoroutine(SpawnBriefShadowCross(spawnPos));
+                        break;
+                    case 4:
+                        AudioManager.Instance.PlayBunkerMetalGroanAtPoint(spawnPos + Vector3.up * 2.2f, 0.72f, 28f);
                         break;
                 }
             }

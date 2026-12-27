@@ -47,6 +47,22 @@ namespace DeadSignal.Audio
         [SerializeField, Tooltip("Dedicated source for voiced audio logs.")]
         private AudioSource voiceLogSource;
 
+        [Header("Phase 10 Mastered Horror Clips (Optional)")]
+        [SerializeField, Tooltip("Layered bunker atmospheric wind/metallic loop.")]
+        private AudioClip bunkerAmbienceLoop;
+
+        [SerializeField, Tooltip("Distant metallic hull/pipe groan SFX.")]
+        private AudioClip bunkerMetalGroanClip;
+
+        [SerializeField, Tooltip("Subject-04 wet rasping breath SFX for locker check and close proximity.")]
+        private AudioClip stalkerRaspBreathClip;
+
+        [SerializeField, Tooltip("One-shot intro radio cue played when entering gameplay.")]
+        private AudioClip introRadioClip;
+
+        [SerializeField, Tooltip("Looping source for layered bunker ambience WAV.")]
+        private AudioSource bunkerAmbienceSource;
+
         private AudioClip _footstepClip;
         private AudioClip _droneClip;
         private AudioClip _heartbeatClip;
@@ -127,6 +143,11 @@ namespace DeadSignal.Audio
             {
                 staticSource.volume = _targetStaticVolume * _duckMultiplier;
             }
+
+            if (bunkerAmbienceSource != null)
+            {
+                bunkerAmbienceSource.volume = 0.24f * _duckMultiplier;
+            }
         }
 
         private void InitializeClips()
@@ -157,6 +178,7 @@ namespace DeadSignal.Audio
             heartbeatSource = GetOrCreateSource(heartbeatSource, "Audio_Heartbeat", false);
             stingSource = GetOrCreateSource(stingSource, "Audio_Sting", false);
             voiceLogSource = GetOrCreateSource(voiceLogSource, "Audio_VoiceLog", false);
+            bunkerAmbienceSource = GetOrCreateSource(bunkerAmbienceSource, "Audio_BunkerAmbience", true);
         }
 
         private AudioSource GetOrCreateSource(AudioSource existing, string childName, bool loop)
@@ -205,6 +227,13 @@ namespace DeadSignal.Audio
                 staticSource.clip = _staticClip;
                 staticSource.volume = 0f;
                 staticSource.Play();
+            }
+
+            if (bunkerAmbienceSource != null && bunkerAmbienceLoop != null)
+            {
+                bunkerAmbienceSource.clip = bunkerAmbienceLoop;
+                bunkerAmbienceSource.volume = 0.24f;
+                bunkerAmbienceSource.Play();
             }
         }
 
@@ -365,6 +394,36 @@ namespace DeadSignal.Audio
         {
             PlayClipAtPoint(_distantFootstepClip, position, volume, maxDistance);
         }
+
+        public void PlayBunkerMetalGroanAtPoint(Vector3 position, float volume = 0.72f, float maxDistance = 28f)
+        {
+            if (bunkerMetalGroanClip != null)
+            {
+                PlayClipAtPoint(bunkerMetalGroanClip, position, volume, maxDistance);
+            }
+            else
+            {
+                PlayMetalBangAtPoint(position, volume * 0.8f, maxDistance);
+            }
+        }
+
+        public void PlayStalkerRaspBreathAtPoint(Vector3 position, float volume = 0.80f, float maxDistance = 14f)
+        {
+            if (stalkerRaspBreathClip != null)
+            {
+                PlayClipAtPoint(stalkerRaspBreathClip, position, volume, maxDistance);
+            }
+        }
+
+        public void PlayIntroRadio(float volume = 0.72f)
+        {
+            if (introRadioClip != null)
+            {
+                PlayVoiceLog(introRadioClip, volume);
+            }
+        }
+
+        public bool IsVoiceLogPlaying => voiceLogSource != null && voiceLogSource.isPlaying;
 
         public Coroutine TriggerAmbienceDuck(float duration, float duckLevel = 0.08f)
         {

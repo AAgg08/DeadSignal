@@ -33,6 +33,18 @@ namespace DeadSignal.AI
         [SerializeField, Tooltip("Optional right arm pivot for uneven stalking swing.")]
         private Transform armRightPivot;
 
+        [SerializeField, Tooltip("Optional left thigh bone/pivot for organic stride.")]
+        private Transform thighLeftPivot;
+
+        [SerializeField, Tooltip("Optional right thigh bone/pivot for organic stride.")]
+        private Transform thighRightPivot;
+
+        [SerializeField, Tooltip("Optional left shin bone/pivot for knee bend.")]
+        private Transform shinLeftPivot;
+
+        [SerializeField, Tooltip("Optional right shin bone/pivot for knee bend.")]
+        private Transform shinRightPivot;
+
         [SerializeField, Tooltip("Optional inner chest ember renderer pulsed faintly when chasing.")]
         private Renderer chestEmberRenderer;
 
@@ -191,6 +203,10 @@ namespace DeadSignal.AI
         private Vector3 _chestBaseLocalScale = Vector3.one;
         private Quaternion _armLBaseLocalRot = Quaternion.identity;
         private Quaternion _armRBaseLocalRot = Quaternion.identity;
+        private Quaternion _thighLBaseLocalRot = Quaternion.identity;
+        private Quaternion _thighRBaseLocalRot = Quaternion.identity;
+        private Quaternion _shinLBaseLocalRot = Quaternion.identity;
+        private Quaternion _shinRBaseLocalRot = Quaternion.identity;
         private MaterialPropertyBlock _emberMpb;
         private static readonly int EmberEmissionProp = Shader.PropertyToID("_EmissionColor");
 
@@ -277,6 +293,10 @@ namespace DeadSignal.AI
             if (chestPivot != null) _chestBaseLocalScale = chestPivot.localScale;
             if (armLeftPivot != null) _armLBaseLocalRot = armLeftPivot.localRotation;
             if (armRightPivot != null) _armRBaseLocalRot = armRightPivot.localRotation;
+            if (thighLeftPivot != null) _thighLBaseLocalRot = thighLeftPivot.localRotation;
+            if (thighRightPivot != null) _thighRBaseLocalRot = thighRightPivot.localRotation;
+            if (shinLeftPivot != null) _shinLBaseLocalRot = shinLeftPivot.localRotation;
+            if (shinRightPivot != null) _shinRBaseLocalRot = shinRightPivot.localRotation;
             _headTwitchTimer = Random.Range(0.9f, 2.4f);
 
             ConfigureAgentDefaults();
@@ -651,6 +671,7 @@ namespace DeadSignal.AI
                     _sweepTime = 0f;
                     _agent.isStopped = true;
                     PlayAlertCue();
+                    AudioManager.Instance?.PlayStalkerRaspBreathAtPoint(transform.position + Vector3.up * 1.55f, 0.85f, 15f);
                     ResetWatchdog();
                 }
                 return;
@@ -1239,6 +1260,24 @@ namespace DeadSignal.AI
                 float swingR = speed > 0.2f ? -Mathf.Sin(_gaitTime * 0.5f + 0.35f) * (15f * speedNorm) : -Mathf.Sin(_breathTime + 0.8f) * 2.5f;
                 float reachR = _state == StalkerState.Chase ? -32f : -10f;
                 armRightPivot.localRotation = _armRBaseLocalRot * Quaternion.Euler(swingR + reachR, 0f, 4f);
+            }
+
+            // Organic bipedal stride on rigged leg bones (safe no-op when unassigned)
+            if (thighLeftPivot != null && thighRightPivot != null)
+            {
+                float stride = speed > 0.2f ? Mathf.Sin(_gaitTime * 0.5f) * (22f * speedNorm) : 0f;
+                thighLeftPivot.localRotation = _thighLBaseLocalRot * Quaternion.Euler(stride, 0f, 0f);
+                thighRightPivot.localRotation = _thighRBaseLocalRot * Quaternion.Euler(-stride, 0f, 0f);
+                if (shinLeftPivot != null)
+                {
+                    float kneeL = speed > 0.2f ? Mathf.Max(0f, -Mathf.Cos(_gaitTime * 0.5f)) * (26f * speedNorm) : 0f;
+                    shinLeftPivot.localRotation = _shinLBaseLocalRot * Quaternion.Euler(kneeL, 0f, 0f);
+                }
+                if (shinRightPivot != null)
+                {
+                    float kneeR = speed > 0.2f ? Mathf.Max(0f, Mathf.Cos(_gaitTime * 0.5f)) * (26f * speedNorm) : 0f;
+                    shinRightPivot.localRotation = _shinRBaseLocalRot * Quaternion.Euler(kneeR, 0f, 0f);
+                }
             }
 
             // Faint pulsing chest core ember (subtle when patrolling, hotter during Chase)

@@ -42,11 +42,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: 85cad060be68946f2878097ae867e612, type: 3}
+        m_Texture: {fileID: 2800000, guid: 9484cc05ab553412fb7f83315e0be3c8, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _BumpMap:
-        m_Texture: {fileID: 2800000, guid: 675a889c837f6400ca6b2ba110264100, type: 3}
+        m_Texture: {fileID: 2800000, guid: 6d70b5920b4d0407bb59232be82040f2, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DetailAlbedoMap:
@@ -66,15 +66,15 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 9484cc05ab553412fb7f83315e0be3c8, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MetallicGlossMap:
-        m_Texture: {fileID: 2800000, guid: e49381e6d6fe64f6a9062b76bed22876, type: 3}
+        m_Texture: {fileID: 2800000, guid: 7e746640572d941fabacd62f4e845aac, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _OcclusionMap:
-        m_Texture: {fileID: 2800000, guid: bebaf1c69c14a4984ae24d63154b9602, type: 3}
+        m_Texture: {fileID: 2800000, guid: 7e746640572d941fabacd62f4e845aac, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _ParallaxMap:
@@ -104,7 +104,7 @@ Material:
     - _AlphaToMask: 0
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
-    - _BumpScale: 1.4
+    - _BumpScale: 1.35
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
@@ -117,12 +117,12 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _Metallic: 1
-    - _OcclusionStrength: 0.9
+    - _Metallic: 0.9
+    - _OcclusionStrength: 0.92
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _Smoothness: 0.85
+    - _Smoothness: 1
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
@@ -131,8 +131,8 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.45, g: 0.47, b: 0.5, a: 1}
-    - _Color: {r: 0.09803919, g: 0.105882324, b: 0.11764703, a: 1}
+    - _BaseColor: {r: 0.52, g: 0.53, b: 0.56, a: 1}
+    - _Color: {r: 0.52, g: 0.53, b: 0.56, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

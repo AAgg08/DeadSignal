@@ -131,6 +131,7 @@ namespace DeadSignal.UI
             _runElapsedSeconds = 0f;
             _runActive = true;
             GameStateManager.Instance?.StartGame();
+            DeadSignal.Audio.AudioManager.Instance?.PlayIntroRadio(0.75f);
         }
 
         public void OnResumeClicked()

@@ -439,10 +439,16 @@ namespace DeadSignal.Player
                 _bobTimer = 0f;
             }
 
-            float targetRoll = -moveInput.x * strafeRollAngle;
+            float idleBreathY = (speed < 0.15f && !_suppressCameraRotation)
+                ? Mathf.Sin(Time.time * 1.45f) * 0.009f
+                : 0f;
+            float idleBreathRoll = (speed < 0.15f && !_suppressCameraRotation)
+                ? Mathf.Sin(Time.time * 0.72f) * 0.25f
+                : 0f;
+            float targetRoll = -moveInput.x * strafeRollAngle + idleBreathRoll;
             _currentRoll = Mathf.Lerp(_currentRoll, targetRoll, Time.deltaTime * strafeRollSpeed);
 
-            playerCameraTransform.localPosition = new Vector3(0f, _currentEyeY + bobOffsetY, 0f) + _shakeOffset;
+            playerCameraTransform.localPosition = new Vector3(0f, _currentEyeY + bobOffsetY + idleBreathY, 0f) + _shakeOffset;
             if (!_suppressCameraRotation)
             {
                 playerCameraTransform.localRotation = Quaternion.Euler(_pitch, 0f, _currentRoll);
