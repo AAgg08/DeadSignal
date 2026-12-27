@@ -27,6 +27,9 @@ namespace DeadSignal.Gameplay
         [SerializeField, Tooltip("Optional indicator material swapped on unlock.")]
         private Material unlockedMaterial;
 
+        [SerializeField, Tooltip("Optional indicator lens renderers updated when unlocked.")]
+        private Renderer[] statusIndicatorRenderers;
+
         private NavMeshObstacle _obstacle;
         private Collider _blockingCollider;
         private Vector3 _closedLocalPos;
@@ -97,7 +100,14 @@ namespace DeadSignal.Gameplay
             if (unlockedMaterial != null)
             {
                 MeshRenderer mr = GetComponent<MeshRenderer>();
-                if (mr != null) mr.sharedMaterial = unlockedMaterial;
+                if (mr != null && mr.enabled) mr.sharedMaterial = unlockedMaterial;
+                if (statusIndicatorRenderers != null)
+                {
+                    for (int i = 0; i < statusIndicatorRenderers.Length; i++)
+                    {
+                        if (statusIndicatorRenderers[i] != null) statusIndicatorRenderers[i].sharedMaterial = unlockedMaterial;
+                    }
+                }
             }
 
             AudioManager.Instance?.PlayDoorClank(0.85f);

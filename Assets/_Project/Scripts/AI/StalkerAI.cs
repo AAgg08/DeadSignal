@@ -21,6 +21,21 @@ namespace DeadSignal.AI
         [SerializeField, Tooltip("Visual silhouette root driven for subtle procedural gait sway and chase lean.")]
         private Transform visualRoot;
 
+        [SerializeField, Tooltip("Optional articulated head pivot for twitchy asymmetric tilt.")]
+        private Transform headPivot;
+
+        [SerializeField, Tooltip("Optional articulated chest/ribcage pivot for breathing expansion.")]
+        private Transform chestPivot;
+
+        [SerializeField, Tooltip("Optional left arm pivot for uneven stalking swing.")]
+        private Transform armLeftPivot;
+
+        [SerializeField, Tooltip("Optional right arm pivot for uneven stalking swing.")]
+        private Transform armRightPivot;
+
+        [SerializeField, Tooltip("Optional inner chest ember renderer pulsed faintly when chasing.")]
+        private Renderer chestEmberRenderer;
+
         [SerializeField, Tooltip("3D spatial AudioSource used for Stalker footsteps and metallic alert cues.")]
         private AudioSource spatialAudio;
 
@@ -137,8 +152,18 @@ namespace DeadSignal.AI
         private float _currentInvestigateLoudness;
         private float _stepAccumulator;
         private float _gaitTime;
+        private float _breathTime;
+        private float _headTwitchTimer;
+        private float _headTwitchTargetRoll;
+        private float _headTwitchCurrentRoll;
         private Vector3 _visualBaseLocalPos;
         private Quaternion _visualBaseLocalRot;
+        private Quaternion _headBaseLocalRot = Quaternion.identity;
+        private Vector3 _chestBaseLocalScale = Vector3.one;
+        private Quaternion _armLBaseLocalRot = Quaternion.identity;
+        private Quaternion _armRBaseLocalRot = Quaternion.identity;
+        private MaterialPropertyBlock _emberMpb;
+        private static readonly int EmberEmissionProp = Shader.PropertyToID("_EmissionColor");
 
         private Vector3 _stuckAnchorPos;
         private float _stuckTimer;
@@ -183,7 +208,16 @@ namespace DeadSignal.AI
             {
                 _visualBaseLocalPos = visualRoot.localPosition;
                 _visualBaseLocalRot = visualRoot.localRotation;
+                if (headPivot == null) headPivot = visualRoot.Find("Head_Pivot");
+                if (chestPivot == null) chestPivot = visualRoot.Find("Chest_Pivot");
+                if (armLeftPivot == null) armLeftPivot = visualRoot.Find("Arm_L_Pivot");
+                if (armRightPivot == null) armRightPivot = visualRoot.Find("Arm_R_Pivot");
             }
+            if (headPivot != null) _headBaseLocalRot = headPivot.localRotation;
+            if (chestPivot != null) _chestBaseLocalScale = chestPivot.localScale;
+            if (armLeftPivot != null) _armLBaseLocalRot = armLeftPivot.localRotation;
+            if (armRightPivot != null) _armRBaseLocalRot = armRightPivot.localRotation;
+            _headTwitchTimer = Random.Range(0.9f, 2.4f);
 
             ConfigureAgentDefaults();
             AutoPopulateWaypointsIfEmpty();
@@ -757,20 +791,78 @@ namespace DeadSignal.AI
                 return;
             }
 
+            float dt = Time.deltaTime;
             float speed = _agent != null ? _agent.velocity.magnitude : 0f;
             float speedNorm = Mathf.Clamp01(speed / Mathf.Max(0.1f, chaseSpeed));
             if (speed > 0.2f)
             {
-                _gaitTime += Time.deltaTime * Mathf.Lerp(4.0f, 9.5f, speedNorm);
+                _gaitTime += dt * Mathf.Lerp(4.2f, 10.2f, speedNorm);
+            }
+            _breathTime += dt * (_state == StalkerState.Chase ? 3.2f : 1.35f);
+
+            // Asymmetric stalking limp + predator crouch-lean during Chase
+            float limpHarmonic = speed > 0.2f ? (Mathf.Abs(Mathf.Sin(_gaitTime)) * 0.75f + Mathf.Abs(Mathf.Sin(_gaitTime * 0.5f)) * 0.25f) : 0f;
+            float bobY = limpHarmonic * (0.055f * (0.35f + 0.65f * speedNorm));
+            float crouchDrop = _state == StalkerState.Chase ? -0.09f : 0f;
+            float swayZ = speed > 0.2f ? Mathf.Sin(_gaitTime * 0.5f) * (3.8f * speedNorm) + 1.4f * speedNorm : 0f;
+            float targetLeanX = _state == StalkerState.Chase ? 18f : (_state == StalkerState.Investigate || _state == StalkerState.Search ? 8f : 4f);
+
+            visualRoot.localPosition = _visualBaseLocalPos + new Vector3(0f, bobY + crouchDrop, 0f);
+            Quaternion targetRot = _visualBaseLocalRot * Quaternion.Euler(targetLeanX, 0f, swayZ);
+            visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, targetRot, dt * 6f);
+
+            // Breathing ribcage expansion
+            if (chestPivot != null)
+            {
+                float pulse = Mathf.Sin(_breathTime);
+                float amp = _state == StalkerState.Chase ? 0.055f : 0.028f;
+                chestPivot.localScale = new Vector3(
+                    _chestBaseLocalScale.x * (1f + pulse * amp),
+                    _chestBaseLocalScale.y * (1f + pulse * amp * 0.35f),
+                    _chestBaseLocalScale.z * (1f + pulse * amp * 1.15f));
             }
 
-            float bobY = speed > 0.2f ? Mathf.Abs(Mathf.Sin(_gaitTime)) * (0.045f * (0.4f + 0.6f * speedNorm)) : 0f;
-            float swayZ = speed > 0.2f ? Mathf.Sin(_gaitTime * 0.5f) * (3.2f * speedNorm) : 0f;
-            float targetLeanX = _state == StalkerState.Chase ? 11f : 2.5f;
+            // Twitchy asymmetric head tilt
+            if (headPivot != null)
+            {
+                _headTwitchTimer -= dt;
+                if (_headTwitchTimer <= 0f)
+                {
+                    _headTwitchTimer = _state == StalkerState.Chase ? Random.Range(0.25f, 0.85f) : Random.Range(1.2f, 3.1f);
+                    _headTwitchTargetRoll = Random.Range(-13f, 13f);
+                }
+                float snapSpeed = _state == StalkerState.Chase ? 16f : 11f;
+                _headTwitchCurrentRoll = Mathf.Lerp(_headTwitchCurrentRoll, _headTwitchTargetRoll, dt * snapSpeed);
+                float headPitch = _state == StalkerState.Chase ? -14f : 4f;
+                float headYaw = _state == StalkerState.Investigate || _state == StalkerState.Search ? Mathf.Sin(_breathTime * 1.7f) * 9f : 0f;
+                headPivot.localRotation = _headBaseLocalRot * Quaternion.Euler(headPitch, headYaw, _headTwitchCurrentRoll);
+            }
 
-            visualRoot.localPosition = _visualBaseLocalPos + new Vector3(0f, bobY, 0f);
-            Quaternion targetRot = _visualBaseLocalRot * Quaternion.Euler(targetLeanX, 0f, swayZ);
-            visualRoot.localRotation = Quaternion.Slerp(visualRoot.localRotation, targetRot, Time.deltaTime * 6f);
+            // Uneven arm swing
+            if (armLeftPivot != null)
+            {
+                float swingL = speed > 0.2f ? Mathf.Sin(_gaitTime * 0.5f) * (20f * speedNorm) : Mathf.Sin(_breathTime) * 2.5f;
+                float reachL = _state == StalkerState.Chase ? -26f : -6f;
+                armLeftPivot.localRotation = _armLBaseLocalRot * Quaternion.Euler(swingL + reachL, 0f, -4f);
+            }
+            if (armRightPivot != null)
+            {
+                float swingR = speed > 0.2f ? -Mathf.Sin(_gaitTime * 0.5f + 0.35f) * (15f * speedNorm) : -Mathf.Sin(_breathTime + 0.8f) * 2.5f;
+                float reachR = _state == StalkerState.Chase ? -32f : -10f;
+                armRightPivot.localRotation = _armRBaseLocalRot * Quaternion.Euler(swingR + reachR, 0f, 4f);
+            }
+
+            // Faint pulsing chest core ember (subtle when patrolling, hotter during Chase)
+            if (chestEmberRenderer != null)
+            {
+                if (_emberMpb == null) _emberMpb = new MaterialPropertyBlock();
+                float emberWave = 0.65f + 0.35f * Mathf.Sin(_breathTime * 1.4f);
+                float baseGlow = _state == StalkerState.Chase ? 3.2f : (_state == StalkerState.Investigate || _state == StalkerState.Search ? 1.5f : 0.75f);
+                Color col = new Color(1.0f, 0.20f, 0.08f, 1f) * (baseGlow * emberWave);
+                chestEmberRenderer.GetPropertyBlock(_emberMpb);
+                _emberMpb.SetColor(EmberEmissionProp, col);
+                chestEmberRenderer.SetPropertyBlock(_emberMpb);
+            }
         }
 
         private IEnumerator CaughtSequence()
