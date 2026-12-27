@@ -48,6 +48,9 @@ namespace DeadSignal.AI
         [SerializeField, Tooltip("Optional inner chest ember renderer pulsed faintly when chasing.")]
         private Renderer chestEmberRenderer;
 
+        [SerializeField, Tooltip("Optional Unity Animator driving exported Blender skeletal clips.")]
+        private Animator subjectAnimator;
+
         [SerializeField, Tooltip("3D spatial AudioSource used for Stalker footsteps and metallic alert cues.")]
         private AudioSource spatialAudio;
 
@@ -1290,6 +1293,25 @@ namespace DeadSignal.AI
 
             float dt = Time.deltaTime;
             float speed = _agent != null ? _agent.velocity.magnitude : 0f;
+            if (subjectAnimator != null)
+            {
+                subjectAnimator.SetInteger("State", (int)_state);
+                subjectAnimator.SetFloat("Speed", speed);
+                subjectAnimator.SetBool("IsCheckingLocker", _isCheckingLocker);
+                subjectAnimator.SetBool("IsPeeking", _cornerHesitationTimer > 0f);
+                // Keep additive chest ember glow alive alongside Blender skeletal clips
+                if (chestEmberRenderer != null)
+                {
+                    if (_emberMpb == null) _emberMpb = new MaterialPropertyBlock();
+                    _breathTime += Time.deltaTime * (_state == StalkerState.Chase ? 3.2f : 1.5f);
+                    float emberWave = 0.65f + 0.35f * Mathf.Sin(_breathTime * 1.4f);
+                    float baseGlow = _state == StalkerState.Chase ? 3.4f : (_state == StalkerState.Search ? 1.8f : 0.85f);
+                    chestEmberRenderer.GetPropertyBlock(_emberMpb);
+                    _emberMpb.SetColor(EmberEmissionProp, new Color(1.0f, 0.20f, 0.08f, 1f) * (baseGlow * emberWave));
+                    chestEmberRenderer.SetPropertyBlock(_emberMpb);
+                }
+                return;
+            }
             float speedNorm = Mathf.Clamp01(speed / Mathf.Max(0.1f, chaseSpeed));
             if (speed > 0.2f)
             {
@@ -1421,15 +1443,27 @@ namespace DeadSignal.AI
             {
                 AudioManager.Instance.PlayJumpscareSting(1.0f);
             }
+            PlayAlertCue();
+            if (subjectAnimator != null)
+            {
+                subjectAnimator.SetTrigger("Caught");
+            }
+            FlashlightController fl = fpc != null ? fpc.GetComponentInChildren<FlashlightController>() : null;
 
             Quaternion startCamRot = camT != null ? camT.rotation : Quaternion.identity;
             float elapsed = 0f;
-            float duration = Mathf.Max(0.25f, caughtSequenceDuration);
+            float duration = Mathf.Max(1.6f, caughtSequenceDuration);
 
             while (elapsed < duration)
             {
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
+
+                if (fl != null)
+                {
+                    float strobe = Mathf.Sin(elapsed * 42f) > 0.1f ? 1.0f : 0.08f;
+                    fl.SetExternalFlicker("caught_strobe", strobe);
+                }
 
                 // Face directly into Stalker's eyes.
                 if (camT != null)
@@ -1467,6 +1501,10 @@ namespace DeadSignal.AI
             }
 
             // Restore camera modifiers cleanly before ending sequence.
+            if (fl != null)
+            {
+                fl.ClearExternalFlicker("caught_strobe");
+            }
             if (fpc != null)
             {
                 fpc.SetExternalCameraModifiers(0f, Vector3.zero);

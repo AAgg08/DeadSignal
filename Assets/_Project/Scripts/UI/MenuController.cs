@@ -120,6 +120,18 @@ namespace DeadSignal.UI
             {
                 _runElapsedSeconds += Time.deltaTime;
             }
+
+            // Quick [R] restart shortcut on Caught or Won screens
+            if (GameStateManager.Instance != null &&
+                (GameStateManager.Instance.CurrentState == GameState.Caught || GameStateManager.Instance.CurrentState == GameState.Won))
+            {
+#if ENABLE_INPUT_SYSTEM
+                if (UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current.rKey.wasPressedThisFrame)
+                {
+                    OnRestartClicked();
+                }
+#endif
+            }
         }
 
         public void OnPlayClicked()
