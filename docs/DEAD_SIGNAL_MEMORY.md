@@ -43,7 +43,7 @@
 ### `DeadSignal.AI`
 - `StalkerHearing.cs` — Wall-attenuated (`0.70^walls`, floor `0.40`) `OnNoiseEmitted` listener + `ApplyDifficulty`.
 - `StalkerVision.cs` — Range, FOV, crouch multiplier, flashlight bonus, 3-ray LOS (Head/Chest/Feet), `WatchedEnteringHiding` rule + `ApplyDifficulty`.
-- `StalkerAI.cs` — FSM (`Patrol`, `Investigate`, `Chase`, `Search`, `Caught`), Power Cell speed escalation (`2.20/3.80/5.10 → 3.25/4.85/6.15` on Standard), dynamic East Lab waypoint expansion (`10 → 16`), articulated `headPivot`/`chestPivot`/`armLeftPivot`/`armRightPivot`/`chestEmberRenderer` animation + `ApplyDifficulty`.
+- `StalkerAI.cs` — FSM (`Patrol`, `Investigate`, `Chase`, `Search`, `Caught`), Power Cell speed escalation (`2.20/3.80/5.10 → 3.25/4.85/6.15` on Standard), dynamic East Lab waypoint expansion (`10 → 16`), articulated `headPivot`/`chestPivot`/`armLeftPivot`/`armRightPivot`/`chestEmberRenderer` animation, **Smart Hunter** (waypoint/room visit memory, `0.8–1.2 s` velocity-intercept prediction, `6 m` locker-check pause/scan/heavy breath, `16 s` anti-cheese linger patrol bias), + `ApplyDifficulty`.
 
 ### `DeadSignal.Horror`
 - `ScareDirector.cs` — Global tension floor (`0.22/cell`), drone/heartbeat modulation, global scare cooldown (`28 s` Standard) + `ApplyDifficulty`.
@@ -65,7 +65,8 @@
 ## Prefabs & Visual Assets
 - **Prefabs (`Assets/_Project/Prefabs/`):** `Player_Rig.prefab`, `Stalker_AI.prefab`, `GazeScare_Trigger.prefab`, `PowerCell.prefab`, `HidingLocker.prefab`.
 - **URP Volume (`DeadSignal_GlobalVolumeProfile.asset`, `7` active sub-assets):** `Tonemapping` (ACES), `Bloom`, `ColorAdjustments`, `LiftGammaGain`, `Vignette`, `FilmGrain`, `ChromaticAberration`.
-- **Editor Builders (`Assets/_Project/Editor/`):** `TextureGenUtility.cs`, `DeadSignalAutoImporter.cs`, `Phase7BDressingBuilder.cs`, `ProceduralHeroAssets.cs`, `Phase7CHeroBuilder.cs`, `Phase7DAtmosphereBuilder.cs`, `Phase8SetupBuilder.cs`, `BuildPipelineTool.cs`.
+- **Editor Builders (`Assets/_Project/Editor/`):** `TextureGenUtility.cs`, `DeadSignalAutoImporter.cs`, `Phase7BDressingBuilder.cs`, `ProceduralHeroAssets.cs`, `Phase7CHeroBuilder.cs`, `Phase7DAtmosphereBuilder.cs`, `Phase8SetupBuilder.cs`, `Phase9NonBoxyUpgradeBuilder.cs`, `BuildPipelineTool.cs`.
+- **Rendering & CC0 Props (Phase 9):** `PC_Renderer.asset` URP `ScreenSpaceAmbientOcclusion` (`Intensity=1.15`, `Radius=0.45`, `DirectLightingStrength=0.55`, `Samples=High`), `Mat_Floor_WetConcrete` `_PARALLAXMAP` height relief (`height.png`, `_Parallax=0.028`), `4/4` Box-Projected `256px` `ReflectionProbe`s, `7` CC0 Poly Haven 1k FBX models (`Assets/_Project/Imports/PolyHaven_CC0/` — `23` upright grounded instances, `0` colliders, `0` on `Environment`), `decal_rust_drip`/`decal_scuff_dirt` grime layers. Note: preserve Blender FBX `nativeScale` (`100×`) & `nativeRot` (`-90° X`) when instantiating!
 - **Asset Studio (`Tools/AssetStudio/`):** `asset_manifest.json`, `run_pipeline.py`, `manual_queue.md`, `founder_visual_audit.md`.
 
 ## Known Pitfalls & Notes

@@ -128,6 +128,31 @@ namespace DeadSignal.AI
         [SerializeField, Tooltip("Yaw sweep speed (radians/sec) when scanning.")]
         private float sweepSpeed = 1.75f;
 
+        [Header("Smart Hunter — Memory, Intercept, Locker Check & Anti-Cheese")]
+        [SerializeField, Tooltip("Minimum cooldown (seconds) before a patrol waypoint is preferred again.")]
+        private float waypointRevisitCooldown = 22.0f;
+
+        [SerializeField, Tooltip("Minimum velocity extrapolation lead time (seconds) when losing LOS in Chase.")]
+        private float interceptLeadMin = 0.8f;
+
+        [SerializeField, Tooltip("Maximum velocity extrapolation lead time (seconds) when losing LOS in Chase.")]
+        private float interceptLeadMax = 1.2f;
+
+        [SerializeField, Tooltip("Radius (meters) around Search point within which Subject-04 checks a nearby HidingLocker.")]
+        private float lockerCheckRadius = 6.0f;
+
+        [SerializeField, Tooltip("Duration (seconds) Subject-04 stares at a HidingLocker slit while breathing/scanning.")]
+        private float lockerCheckDuration = 1.85f;
+
+        [SerializeField, Tooltip("Cooldown (seconds) before re-checking the same locker.")]
+        private float lockerCheckCooldown = 25.0f;
+
+        [SerializeField, Tooltip("Distance (meters) player must relocate to reset linger anti-cheese timer.")]
+        private float playerLingerRadius = 4.5f;
+
+        [SerializeField, Tooltip("Seconds lingering safely in one zone before distant patrols bias gently closer.")]
+        private float playerLingerThreshold = 16.0f;
+
         [Header("Gizmos")]
         [SerializeField, Tooltip("Show AI vision cone, sightlines, path, and waypoints when selected in Scene view.")]
         private bool drawGizmos = true;
@@ -174,13 +199,44 @@ namespace DeadSignal.AI
         private float _partialChaseTimer;
 
         private readonly List<Transform> _tempValidWaypoints = new List<Transform>();
+        private readonly Dictionary<Transform, float> _waypointLastVisited = new Dictionary<Transform, float>();
+        private readonly Dictionary<int, float> _roomLastVisited = new Dictionary<int, float>();
+        private readonly Dictionary<Transform, float> _lockerLastChecked = new Dictionary<Transform, float>();
+        private readonly List<Transform> _cachedLockers = new List<Transform>();
         private NavMeshPath _pathCheck;
+
+        // Smart Hunter runtime state
+        private Vector3 _prevPlayerPos;
+        private bool _hasPrevPlayerPos;
+        private Vector3 _estimatedPlayerVelocity;
+        private Vector3 _lastPredictedIntercept;
+        private bool _usedInterceptPrediction;
+
+        private bool _isWalkingToLocker;
+        private bool _isCheckingLocker;
+        private Transform _targetLocker;
+        private float _lockerCheckTimer;
+        private int _lockerCheckCount;
+
+        private Vector3 _playerLingerAnchor;
+        private bool _hasLingerAnchor;
+        private float _playerLingerSeconds;
+        private bool _antiCheeseBiasActive;
 
         public StalkerState CurrentState => _state;
         public int InstalledCells => _installedCells;
         public int ActiveWaypointCount => activeWaypoints.Count;
         public int EastLabWaypointCount => eastLabWaypoints.Count;
         public bool IsEastLabUnlocked => _eastLabUnlocked;
+        public int VisitedWaypointCount => _waypointLastVisited.Count;
+        public Vector3 LastPredictedIntercept => _lastPredictedIntercept;
+        public bool UsedInterceptPrediction => _usedInterceptPrediction;
+        public bool IsCheckingLocker => _isCheckingLocker;
+        public bool IsWalkingToLocker => _isWalkingToLocker;
+        public string CurrentCheckedLockerName => _targetLocker != null ? _targetLocker.name : string.Empty;
+        public int LockerCheckCount => _lockerCheckCount;
+        public float PlayerLingerSeconds => _playerLingerSeconds;
+        public bool AntiCheeseBiasActive => _antiCheeseBiasActive;
 
         public float CurrentPatrolSpeed => patrolSpeed + speedBonusPerPowerCell * _installedCells;
         public float CurrentInvestigateSpeed => investigateSpeed + speedBonusPerPowerCell * _installedCells;
@@ -275,10 +331,24 @@ namespace DeadSignal.AI
                 _agent.Warp(hit.position);
             }
 
+            CacheHidingLockers();
             _stuckAnchorPos = transform.position;
             ApplyStateSpeedAndBraking();
             GameEvents.EmitStalkerStateChanged(_state);
             PickNextPatrolWaypoint();
+        }
+
+        private void CacheHidingLockers()
+        {
+            _cachedLockers.Clear();
+            GameObject[] spots = GameObject.FindGameObjectsWithTag("HidingSpot");
+            for (int i = 0; i < spots.Length; i++)
+            {
+                if (spots[i] != null && !_cachedLockers.Contains(spots[i].transform))
+                {
+                    _cachedLockers.Add(spots[i].transform);
+                }
+            }
         }
 
         private void Update()
@@ -309,6 +379,7 @@ namespace DeadSignal.AI
             }
 
             _vision.TickVision(Time.deltaTime);
+            UpdatePlayerTracking(Time.deltaTime);
 
             switch (_state)
             {
@@ -378,6 +449,51 @@ namespace DeadSignal.AI
             }
         }
 
+        private void UpdatePlayerTracking(float dt)
+        {
+            if (_vision == null || _vision.PlayerTransform == null || dt <= 0.0001f)
+            {
+                return;
+            }
+
+            Vector3 pPos = _vision.PlayerTransform.position;
+            if (!_hasPrevPlayerPos)
+            {
+                _prevPlayerPos = pPos;
+                _hasPrevPlayerPos = true;
+            }
+            else
+            {
+                Vector3 rawVel = (pPos - _prevPlayerPos) / dt;
+                rawVel.y = 0f;
+                // Ignore teleports (e.g. entering/exiting locker or respawn)
+                if (rawVel.sqrMagnitude < 100f)
+                {
+                    _estimatedPlayerVelocity = Vector3.Lerp(_estimatedPlayerVelocity, rawVel, Mathf.Clamp01(dt * 7.5f));
+                }
+                _prevPlayerPos = pPos;
+            }
+
+            // Anti-cheese lingering tracker (only biases patrol choice; never cheats vision or teleports)
+            if (!_hasLingerAnchor)
+            {
+                _playerLingerAnchor = pPos;
+                _hasLingerAnchor = true;
+                _playerLingerSeconds = 0f;
+            }
+            else if (Vector3.Distance(pPos, _playerLingerAnchor) >= playerLingerRadius)
+            {
+                _playerLingerAnchor = pPos;
+                _playerLingerSeconds = 0f;
+                _antiCheeseBiasActive = false;
+            }
+            else
+            {
+                _playerLingerSeconds += dt;
+                _antiCheeseBiasActive = _playerLingerSeconds >= playerLingerThreshold;
+            }
+        }
+
         private void TickPatrol()
         {
             if (_vision.CanSeePlayer)
@@ -399,6 +515,10 @@ namespace DeadSignal.AI
 
             if (HasArrived())
             {
+                if (_currentWaypointIndex >= 0 && _currentWaypointIndex < activeWaypoints.Count)
+                {
+                    MarkWaypointVisited(activeWaypoints[_currentWaypointIndex]);
+                }
                 _isWaitingAtPoint = true;
                 _pauseTimer = Random.Range(patrolPauseMin, patrolPauseMax);
                 _agent.isStopped = true;
@@ -443,7 +563,8 @@ namespace DeadSignal.AI
 
             if (_vision.TimeSinceLastSeen >= chaseLosGraceDuration)
             {
-                EnterSearch(_vision.LastSeenPosition);
+                Vector3 predicted = ComputeInterceptPrediction(_vision.LastSeenPosition);
+                EnterSearch(predicted);
                 return;
             }
 
@@ -480,7 +601,58 @@ namespace DeadSignal.AI
         {
             if (_vision.CanSeePlayer)
             {
+                ClearLockerCheckState();
                 EnterChase(true);
+                return;
+            }
+
+            // Phase A: Actively staring & breathing in front of a nearby HidingLocker door slit
+            if (_isCheckingLocker)
+            {
+                FaceTargetYaw(_targetLocker != null ? _targetLocker.position : transform.position + transform.forward, 8.0f);
+                // Subtle predatory head scan while staring through the slit
+                _sweepTime += Time.deltaTime * (sweepSpeed * 0.85f);
+                transform.rotation = Quaternion.Euler(0f, _sweepBaseYaw + Mathf.Sin(_sweepTime) * 18f, 0f);
+                _lockerCheckTimer -= Time.deltaTime;
+                if (_lockerCheckTimer <= 0f)
+                {
+                    ClearLockerCheckState();
+                    _isWaitingAtPoint = false;
+                    TransitionToState(StalkerState.Patrol);
+                    PickNextPatrolWaypoint();
+                }
+                return;
+            }
+
+            // Phase B: Walking up to a nearby locker inside Search
+            if (_isWalkingToLocker)
+            {
+                if (HasArrived())
+                {
+                    _isWalkingToLocker = false;
+                    _isCheckingLocker = true;
+                    _lockerCheckTimer = lockerCheckDuration;
+                    _lockerCheckCount++;
+                    if (_targetLocker != null)
+                    {
+                        _lockerLastChecked[_targetLocker] = Time.time;
+                        Vector3 toLocker = _targetLocker.position - transform.position;
+                        toLocker.y = 0f;
+                        if (toLocker.sqrMagnitude > 0.01f)
+                        {
+                            _sweepBaseYaw = Quaternion.LookRotation(toLocker.normalized).eulerAngles.y;
+                            transform.rotation = Quaternion.Euler(0f, _sweepBaseYaw, 0f);
+                        }
+                    }
+                    else
+                    {
+                        _sweepBaseYaw = transform.eulerAngles.y;
+                    }
+                    _sweepTime = 0f;
+                    _agent.isStopped = true;
+                    PlayAlertCue();
+                    ResetWatchdog();
+                }
                 return;
             }
 
@@ -499,6 +671,10 @@ namespace DeadSignal.AI
 
             if (HasArrived())
             {
+                if (TryBeginNearbyLockerCheck(transform.position))
+                {
+                    return;
+                }
                 _isWaitingAtPoint = true;
                 _searchTimer = searchDuration;
                 _sweepBaseYaw = transform.eulerAngles.y;
@@ -506,6 +682,142 @@ namespace DeadSignal.AI
                 _agent.isStopped = true;
                 ResetWatchdog();
             }
+        }
+
+        private Vector3 ComputeInterceptPrediction(Vector3 lastSeenPos)
+        {
+            _usedInterceptPrediction = false;
+            Vector3 vel = _estimatedPlayerVelocity;
+            if (vel.sqrMagnitude < 0.25f)
+            {
+                _lastPredictedIntercept = lastSeenPos;
+                return lastSeenPos;
+            }
+
+            float lead = Random.Range(interceptLeadMin, interceptLeadMax);
+            Vector3 extrapolated = lastSeenPos + vel * lead;
+            Vector3 chosen = extrapolated;
+
+            // Bias gently toward the nearest accessible doorway/waypoint aligned with player heading
+            float bestScore = float.MaxValue;
+            Vector3 moveDir = vel.normalized;
+            for (int i = 0; i < activeWaypoints.Count; i++)
+            {
+                Transform wp = activeWaypoints[i];
+                if (wp == null) continue;
+                Vector3 toWp = wp.position - lastSeenPos;
+                toWp.y = 0f;
+                float distToExtrap = Vector3.Distance(wp.position, extrapolated);
+                if (distToExtrap < 6.0f && Vector3.Dot(moveDir, toWp.normalized) > 0.35f)
+                {
+                    if (distToExtrap < bestScore && NavMesh.SamplePosition(wp.position, out NavMeshHit wpHit, 1.5f, NavMesh.AllAreas))
+                    {
+                        bestScore = distToExtrap;
+                        chosen = wpHit.position;
+                    }
+                }
+            }
+
+            if (NavMesh.SamplePosition(chosen, out NavMeshHit finalHit, 2.5f, NavMesh.AllAreas))
+            {
+                _lastPredictedIntercept = finalHit.position;
+                _usedInterceptPrediction = true;
+                return finalHit.position;
+            }
+
+            _lastPredictedIntercept = lastSeenPos;
+            return lastSeenPos;
+        }
+
+        public bool TryBeginNearbyLockerCheck(Vector3 originPos)
+        {
+            if (_cachedLockers.Count == 0) CacheHidingLockers();
+
+            Transform best = null;
+            float bestDist = lockerCheckRadius;
+            float now = Time.time;
+
+            for (int i = 0; i < _cachedLockers.Count; i++)
+            {
+                Transform lk = _cachedLockers[i];
+                if (lk == null) continue;
+                if (_lockerLastChecked.TryGetValue(lk, out float lastT) && now - lastT < lockerCheckCooldown) continue;
+                float d = Vector3.Distance(originPos, lk.position);
+                if (d <= bestDist)
+                {
+                    bestDist = d;
+                    best = lk;
+                }
+            }
+
+            if (best == null) return false;
+
+            Vector3 standPos = best.position + best.forward * 1.25f;
+            Transform outside = best.Find("OutsideAnchor");
+            if (outside != null) standPos = outside.position;
+
+            if (!NavMesh.SamplePosition(standPos, out NavMeshHit hit, 1.8f, NavMesh.AllAreas)) return false;
+
+            _targetLocker = best;
+            _isWaitingAtPoint = false;
+            _isWalkingToLocker = true;
+            _isCheckingLocker = false;
+            _agent.isStopped = false;
+            _agent.ResetPath();
+            _agent.SetDestination(hit.position);
+            ResetWatchdog();
+            return true;
+        }
+
+        private void ClearLockerCheckState()
+        {
+            _isWalkingToLocker = false;
+            _isCheckingLocker = false;
+            _targetLocker = null;
+            _lockerCheckTimer = 0f;
+        }
+
+        private void FaceTargetYaw(Vector3 worldTarget, float turnSpeed)
+        {
+            Vector3 dir = worldTarget - transform.position;
+            dir.y = 0f;
+            if (dir.sqrMagnitude < 0.001f) return;
+            Quaternion targetRot = Quaternion.LookRotation(dir.normalized);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, Time.deltaTime * turnSpeed);
+        }
+
+        private void MarkWaypointVisited(Transform wp)
+        {
+            if (wp == null) return;
+            float now = Time.time;
+            _waypointLastVisited[wp] = now;
+            _roomLastVisited[GetRoomBucket(wp.position)] = now;
+        }
+
+        private static int GetRoomBucket(Vector3 pos)
+        {
+            if (pos.x < -10f && pos.z < 5f) return 1;      // West Medbay
+            if (pos.x < -6f && pos.z >= 5f) return 2;      // NW Loop
+            if (pos.x > 10f && pos.z < 5f) return 3;       // East Lab
+            if (pos.x > 6f && pos.z >= 5f) return 4;       // NE Loop
+            if (pos.z >= 10f) return 5;                    // North Storage
+            if (Mathf.Abs(pos.x) <= 6f && Mathf.Abs(pos.z) <= 6f) return 0; // Main Hub
+            return 6;                                      // Corridors
+        }
+
+        public void InjectTestVelocity(Vector3 vel)
+        {
+            _estimatedPlayerVelocity = vel;
+        }
+
+        public Vector3 TestComputeIntercept(Vector3 lastSeenPos)
+        {
+            return ComputeInterceptPrediction(lastSeenPos);
+        }
+
+        public void ForceSearchAt(Vector3 worldPos)
+        {
+            EnterSearch(worldPos);
         }
 
         private void HandleNoiseHeard(Vector3 position, float effectiveRadius, float perceivedLoudness, NoiseType type)
@@ -587,9 +899,16 @@ namespace DeadSignal.AI
 
         private void EnterSearch(Vector3 targetPosition)
         {
+            ClearLockerCheckState();
             _isWaitingAtPoint = false;
             _searchTimer = searchDuration;
             TransitionToState(StalkerState.Search);
+
+            // Immediately queue nearby locker inspection if within range!
+            if (TryBeginNearbyLockerCheck(targetPosition))
+            {
+                return;
+            }
 
             if (NavMesh.SamplePosition(targetPosition, out NavMeshHit hit, 2.5f, NavMesh.AllAreas))
             {
@@ -702,20 +1021,65 @@ namespace DeadSignal.AI
             }
             else
             {
+                // Smart Search Memory + Room Weights + Anti-Cheese Linger Bias
                 Transform prev = (_lastWaypointIndex >= 0 && _lastWaypointIndex < activeWaypoints.Count)
                     ? activeWaypoints[_lastWaypointIndex]
                     : null;
+                int currentRoom = GetRoomBucket(transform.position);
+                float now = Time.time;
+                float totalWeight = 0f;
+                float[] weights = new float[_tempValidWaypoints.Count];
+                Vector3 lingerPos = _vision != null && _vision.PlayerTransform != null ? _vision.PlayerTransform.position : transform.position;
 
-                int attempts = 0;
-                do
+                for (int i = 0; i < _tempValidWaypoints.Count; i++)
                 {
-                    chosen = _tempValidWaypoints[Random.Range(0, _tempValidWaypoints.Count)];
-                    attempts++;
-                } while (chosen == prev && attempts < 8);
+                    Transform wp = _tempValidWaypoints[i];
+                    if (wp == prev)
+                    {
+                        weights[i] = 0.05f; // Never ping-pong the exact previous waypoint
+                        totalWeight += weights[i];
+                        continue;
+                    }
+
+                    float timeSinceWp = _waypointLastVisited.TryGetValue(wp, out float tWp) ? (now - tWp) : 999f;
+                    int room = GetRoomBucket(wp.position);
+                    float timeSinceRoom = _roomLastVisited.TryGetValue(room, out float tRm) ? (now - tRm) : 999f;
+
+                    float w = 1.0f;
+                    // Strongly reward unvisited waypoints & rooms past cooldown
+                    w *= timeSinceWp >= waypointRevisitCooldown ? 2.4f : Mathf.Lerp(0.18f, 1.0f, timeSinceWp / Mathf.Max(1f, waypointRevisitCooldown));
+                    if (room == currentRoom) w *= 0.42f;
+                    else if (timeSinceRoom >= waypointRevisitCooldown * 0.85f) w *= 1.9f;
+
+                    // Gentle dynamic director anti-cheese bias when player lingers in one zone
+                    if (_antiCheeseBiasActive)
+                    {
+                        float distToPlayer = Vector3.Distance(wp.position, lingerPos);
+                        if (distToPlayer < 11.0f) w *= 2.8f;
+                        else if (distToPlayer < 16.0f) w *= 1.45f;
+                    }
+
+                    weights[i] = Mathf.Max(0.05f, w);
+                    totalWeight += weights[i];
+                }
+
+                float roll = Random.value * totalWeight;
+                float acc = 0f;
+                chosen = _tempValidWaypoints[_tempValidWaypoints.Count - 1];
+                for (int i = 0; i < _tempValidWaypoints.Count; i++)
+                {
+                    acc += weights[i];
+                    if (roll <= acc)
+                    {
+                        chosen = _tempValidWaypoints[i];
+                        break;
+                    }
+                }
             }
 
             _lastWaypointIndex = _currentWaypointIndex;
             _currentWaypointIndex = activeWaypoints.IndexOf(chosen);
+            MarkWaypointVisited(chosen);
             _agent.isStopped = false;
             _agent.SetDestination(chosen.position);
             ResetWatchdog();
@@ -823,14 +1187,14 @@ namespace DeadSignal.AI
             {
                 _gaitTime += dt * Mathf.Lerp(4.2f, 10.2f, speedNorm);
             }
-            _breathTime += dt * (_state == StalkerState.Chase ? 3.2f : 1.35f);
+            _breathTime += dt * (_state == StalkerState.Chase ? 3.2f : (_isCheckingLocker ? 2.6f : 1.35f));
 
             // Asymmetric stalking limp + predator crouch-lean during Chase
             float limpHarmonic = speed > 0.2f ? (Mathf.Abs(Mathf.Sin(_gaitTime)) * 0.75f + Mathf.Abs(Mathf.Sin(_gaitTime * 0.5f)) * 0.25f) : 0f;
             float bobY = limpHarmonic * (0.055f * (0.35f + 0.65f * speedNorm));
-            float crouchDrop = _state == StalkerState.Chase ? -0.09f : 0f;
+            float crouchDrop = _state == StalkerState.Chase ? -0.09f : (_isCheckingLocker ? -0.05f : 0f);
             float swayZ = speed > 0.2f ? Mathf.Sin(_gaitTime * 0.5f) * (3.8f * speedNorm) + 1.4f * speedNorm : 0f;
-            float targetLeanX = _state == StalkerState.Chase ? 18f : (_state == StalkerState.Investigate || _state == StalkerState.Search ? 8f : 4f);
+            float targetLeanX = _state == StalkerState.Chase ? 18f : (_isCheckingLocker ? 15f : (_state == StalkerState.Investigate || _state == StalkerState.Search ? 8f : 4f));
 
             visualRoot.localPosition = _visualBaseLocalPos + new Vector3(0f, bobY + crouchDrop, 0f);
             Quaternion targetRot = _visualBaseLocalRot * Quaternion.Euler(targetLeanX, 0f, swayZ);
@@ -840,7 +1204,7 @@ namespace DeadSignal.AI
             if (chestPivot != null)
             {
                 float pulse = Mathf.Sin(_breathTime);
-                float amp = _state == StalkerState.Chase ? 0.055f : 0.028f;
+                float amp = _state == StalkerState.Chase ? 0.055f : (_isCheckingLocker ? 0.068f : 0.028f);
                 chestPivot.localScale = new Vector3(
                     _chestBaseLocalScale.x * (1f + pulse * amp),
                     _chestBaseLocalScale.y * (1f + pulse * amp * 0.35f),
