@@ -62,7 +62,19 @@ namespace DeadSignal.UI
         {
             if (creditsPanel != null) creditsPanel.SetActive(false);
             LoadAndApply();
-            if (settingsPanel != null) settingsPanel.SetActive(true);
+            if (settingsPanel != null)
+            {
+                settingsPanel.transform.SetAsLastSibling();
+                Image bg = settingsPanel.GetComponent<Image>();
+                if (bg != null) bg.color = new Color(0.01f, 0.014f, 0.022f, 0.97f);
+                Transform card = settingsPanel.transform.Find("Settings_Card");
+                if (card != null)
+                {
+                    Image ci = card.GetComponent<Image>();
+                    if (ci != null) ci.color = new Color(0.036f, 0.050f, 0.068f, 1.0f);
+                }
+                settingsPanel.SetActive(true);
+            }
         }
 
         public void CloseSettings()

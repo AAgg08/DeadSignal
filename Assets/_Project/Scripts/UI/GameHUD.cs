@@ -130,8 +130,35 @@ namespace DeadSignal.UI
             }
             if (chaseVignette != null)
             {
+                if (chaseVignette.sprite == null)
+                {
+                    chaseVignette.sprite = CreateRadialVignetteSprite();
+                    chaseVignette.type = Image.Type.Simple;
+                }
                 SetImageAlpha(chaseVignette, 0f);
             }
+        }
+
+        private static Sprite CreateRadialVignetteSprite()
+        {
+            const int sz = 128;
+            Texture2D tex = new Texture2D(sz, sz, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            Color[] cols = new Color[sz * sz];
+            for (int y = 0; y < sz; y++)
+            {
+                for (int x = 0; x < sz; x++)
+                {
+                    float dx = (x / (sz - 1f) - 0.5f) * 2f;
+                    float dy = (y / (sz - 1f) - 0.5f) * 2f;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.58f, 1.28f, d));
+                    cols[y * sz + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+            tex.SetPixels(cols);
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, sz, sz), new Vector2(0.5f, 0.5f));
         }
 
         private void OnEnable()
@@ -349,6 +376,12 @@ namespace DeadSignal.UI
                 _noteOpen = false;
                 if (notePanel != null) notePanel.SetActive(false);
             }
+            if ((state == GameState.Won || state == GameState.Caught || state == GameState.MainMenu) && subtitleGroup != null)
+            {
+                _subtitleTimer = 0f;
+                subtitleGroup.alpha = 0f;
+                subtitleGroup.gameObject.SetActive(false);
+            }
         }
 
         private void HandlePromptChanged(string prompt)
@@ -431,7 +464,7 @@ namespace DeadSignal.UI
                 return;
             }
 
-            float targetAlpha = _isChasing ? (0.16f + 0.14f * (0.5f + 0.5f * Mathf.Sin(Time.time * 5.2f))) : 0f;
+            float targetAlpha = _isChasing ? (0.14f + 0.10f * (0.5f + 0.5f * Mathf.Sin(Time.time * 5.2f))) : 0f;
             float next = Mathf.MoveTowards(chaseVignette.color.a, targetAlpha, Time.deltaTime * 1.8f);
             SetImageAlpha(chaseVignette, next);
         }

@@ -63,16 +63,18 @@ Shader "DeadSignal/HorrorStaticVignette"
             {
                 float2 centered = IN.uv - 0.5;
                 float dist = length(centered) * 1.45;
-                float vig = pow(saturate(dist), _VignettePower);
+                // Keep central 70% crystal clear; subtle analog static creeps only on outer edges
+                float vig = smoothstep(0.55, 0.98, dist);
+                vig = pow(vig, max(1.0, _VignettePower * 0.65));
 
                 float rowNoise = hash(float2(floor(IN.uv.y * 210.0), floor(_Time.y * 24.0)));
-                float jitter = (rowNoise - 0.5) * 0.04 * _StaticIntensity;
+                float jitter = (rowNoise - 0.5) * 0.03 * _StaticIntensity;
                 float grain = hash(floor((IN.uv + float2(jitter, _Time.y * 0.13)) * float2(320.0, 180.0)));
-                float scan = step(0.55, frac(IN.uv.y * 120.0 + _Time.y * 4.0));
+                float scan = step(0.62, frac(IN.uv.y * 120.0 + _Time.y * 4.0));
 
-                half3 staticCol = half3(grain, grain, grain) * 0.65 + _Tint.rgb * 0.85;
-                half3 col = lerp(_Tint.rgb, staticCol, saturate(_StaticIntensity * 0.9 + scan * 0.18));
-                half alpha = saturate((vig * _StaticIntensity * 0.78 + scan * _StaticIntensity * 0.09) * IN.color.a);
+                half3 staticCol = half3(grain, grain, grain) * 0.45 + _Tint.rgb * 0.72;
+                half3 col = lerp(_Tint.rgb, staticCol, saturate(_StaticIntensity * 0.65));
+                half alpha = saturate(vig * _StaticIntensity * (0.55 + scan * 0.12) * IN.color.a);
                 return half4(col, alpha);
             }
             ENDHLSL

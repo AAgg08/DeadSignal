@@ -106,7 +106,7 @@ namespace DeadSignal.Horror
             }
             if (_staticOverlayMat != null)
             {
-                _staticOverlayMat.SetFloat(StaticIntensityProp, danger * 0.72f);
+                _staticOverlayMat.SetFloat(StaticIntensityProp, danger * 0.24f);
             }
 
             if (flashlight != null)

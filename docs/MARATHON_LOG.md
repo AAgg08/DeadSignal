@@ -12,9 +12,9 @@
 | 15 | Voiced PA/Barks, Surface Footsteps & 5-Stem Adaptive Mixer | `8f358bc` | `phase-15` | done | `steps=12/12`, `stems=5/5`, `pa=4/4`, `barks=4/4`, `subtitle=True`, `surf=(WetConcrete,SteelGrate,LabTile,VentDuct)`, `listeners=1`, `0` runtime errors/warnings |
 | 16 | In-Engine Cutscenes, Blueprint Map, RE Rank & Settings UI | `3805c35` | `phase-16` | done | `bp=True`, `settingsOpen=True`, `qSaved=1`, `introActive=True` (no pillar block, 3-point Hub glide), `endingActive=True`, `rank=S+` |
 | 17 | Custom URP HLSL Shaders, Lighting & GPU Instancing | `2e37330` | `phase-17` | done | 3 Metal-safe URP HLSL shaders (`WetFloorRipples`, `ContainmentGlass`, `HorrorStaticVignette`), `ripples=6`, `glass=1`, `instanced=108`, `Settings_Card alpha=1.0`, idle vignette tint removed |
-| 18 | AI Stress-Test, Soak Test & Performance Profiling | committing | `phase-18` | done | **`71/71 PASS`**, `avgMs=2.45` (`p95=4.18`, `p99=5.70`), `gcMB=0.27`, `statsTris=631,344`, `setPass=47`, `shadowLights=3/26`, `Forearm_R` delta `0.134/0.241 m` |
-| 19 | 16-Shot `1920×1080` Pixel Audit & Critique Loop | pending | `phase-19` | pending | — |
-| 20 | Automated Showcase Video/GIF, Architecture Docs & `v2.0` Release | pending | `v2.0-capcom-director-cut` | pending | — |
+| 18 | AI Stress-Test, Soak Test & Performance Profiling | `4bcd3f1` | `phase-18` | done | **`71/71 PASS`**, `avgMs=2.45` (`p95=4.18`, `p99=5.70`), `gcMB=0.27`, `statsTris=631,344`, `setPass=47`, `shadowLights=3/26`, `Forearm_R` delta `0.134/0.241 m` |
+| 19 | 16-Shot `1920×1080` Pixel Audit & Critique Loop | committing | `phase-19` | done | `16` JPEGs (`0.52 MB` total, blowout `≤ 0.44%`), 2 critique-and-fix passes (`HorrorStaticVignette` edge-only, `chaseVignette` radial sprite, `Settings_Card` opaque `1.0`, East Lab double-scare fixed, `Subtitle_Banner` cleared on `Won`) |
+| 20 | Automated Showcase Video/GIF, Architecture Docs & `v2.0` Release | in progress | `v2.0-capcom-director-cut` | in_progress | Generating trailer, preview GIF, architecture/highlights docs, Universal macOS build & GitHub Release |
 
 ---
 ## Phase Notes
