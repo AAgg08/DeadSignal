@@ -13,6 +13,10 @@ namespace DeadSignal.Horror
     {
         public static ScareDirector Instance { get; private set; }
 
+        [Header("Difficulty Override (Optional)")]
+        [SerializeField, Tooltip("Optional difficulty ScriptableObject; falls back to Inspector values if null.")]
+        private GameDifficultyConfig difficultyConfig;
+
         [Header("Tension Tuning")]
         [SerializeField, Tooltip("Minimum tension floor added per installed Power Cell.")]
         private float tensionFloorPerCell = 0.22f;
@@ -130,9 +134,23 @@ namespace DeadSignal.Horror
         private void Start()
         {
             ResolveReferences();
+            if (difficultyConfig != null) ApplyDifficulty(difficultyConfig);
+            else if (GameDifficultyConfig.ActiveConfig != null) ApplyDifficulty(GameDifficultyConfig.ActiveConfig);
             _currentTension = BaseTensionFloor;
             ApplyAudioModulation();
             EmitTensionIfChanged(true);
+        }
+
+        public void ApplyDifficulty(GameDifficultyConfig config)
+        {
+            if (config == null) return;
+            difficultyConfig = config;
+            tensionFloorPerCell = config.TensionFloorPerCell;
+            tensionRiseSpeed = config.TensionRiseSpeed;
+            tensionDecaySpeed = config.TensionDecaySpeed;
+            globalScareCooldown = config.ScareCooldownSeconds;
+            AmbientScareSpawner spawner = GetComponent<AmbientScareSpawner>();
+            if (spawner != null) spawner.ApplyDifficulty(config);
         }
 
         private void Update()

@@ -66,6 +66,12 @@ namespace DeadSignal.Player
         public float CurrentFlickerMultiplier => _externalFlickerMultiplier;
         public float CurrentBattery => _currentBattery;
         public float NormalizedBattery => maxBattery > 0f ? _currentBattery / maxBattery : 1f;
+        public bool UseBattery => useBattery;
+
+        public void SetUseBattery(bool enabled)
+        {
+            useBattery = enabled;
+        }
 
         private void Awake()
         {

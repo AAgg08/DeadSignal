@@ -11,6 +11,10 @@ namespace DeadSignal.Player
     [RequireComponent(typeof(CharacterController))]
     public class FirstPersonController : MonoBehaviour
     {
+        [Header("Difficulty Override (Optional)")]
+        [SerializeField, Tooltip("Optional difficulty ScriptableObject; falls back to Inspector values if null.")]
+        private GameDifficultyConfig difficultyConfig;
+
         [Header("References")]
         [SerializeField, Tooltip("Child camera transform driven for pitch, eye height, head-bob, and roll.")]
         private Transform playerCameraTransform;
@@ -148,6 +152,19 @@ namespace DeadSignal.Player
         public float MaxStamina => maxStamina;
         public float NormalizedStamina => maxStamina > 0f ? _currentStamina / maxStamina : 0f;
         public bool IsExhausted => _isExhausted;
+        public float StaminaDrainRate => staminaDrainRate;
+        public float StaminaRegenRate => staminaRegenRate;
+
+        public void ApplyDifficulty(GameDifficultyConfig config)
+        {
+            if (config == null) return;
+            difficultyConfig = config;
+            staminaDrainRate = config.StaminaDrainRate;
+            staminaRegenRate = config.StaminaRegenRate;
+            FlashlightController fl = GetComponentInChildren<FlashlightController>();
+            if (fl != null) fl.SetUseBattery(config.UseFlashlightBattery);
+        }
+
         public bool IsCrouching => _isCrouching;
         public bool IsSprinting => _isSprinting;
         public bool IsHidden { get => _isHidden; set => _isHidden = value; }
@@ -197,6 +214,8 @@ namespace DeadSignal.Player
                     environmentMask = 1 << envLayer;
                 }
             }
+            if (difficultyConfig != null) ApplyDifficulty(difficultyConfig);
+            else if (GameDifficultyConfig.ActiveConfig != null) ApplyDifficulty(GameDifficultyConfig.ActiveConfig);
 
             _currentStamina = maxStamina;
             _currentHeight = standHeight;

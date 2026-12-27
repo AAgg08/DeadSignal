@@ -45,6 +45,12 @@ namespace DeadSignal.AI
         public float LastEffectiveRadius { get; private set; }
         public float LastHeardDistance { get; private set; }
 
+        public void ApplyDifficulty(GameDifficultyConfig config)
+        {
+            if (config == null) return;
+            hearingSensitivity = config.HearingSensitivity;
+        }
+
         private void Awake()
         {
             if (environmentMask.value == 0)

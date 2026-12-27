@@ -39,6 +39,10 @@ namespace DeadSignal.AI
         [SerializeField, Tooltip("3D spatial AudioSource used for Stalker footsteps and metallic alert cues.")]
         private AudioSource spatialAudio;
 
+        [Header("Difficulty Override (Optional)")]
+        [SerializeField, Tooltip("Optional difficulty ScriptableObject; falls back to Inspector values if null.")]
+        private GameDifficultyConfig difficultyConfig;
+
         [Header("Waypoints")]
         [SerializeField, Tooltip("Active patrol waypoints (auto-populated from Level_Waypoints/Waypoints_Accessible if empty).")]
         private List<Transform> activeWaypoints = new List<Transform>();
@@ -220,7 +224,28 @@ namespace DeadSignal.AI
             _headTwitchTimer = Random.Range(0.9f, 2.4f);
 
             ConfigureAgentDefaults();
+            if (difficultyConfig != null)
+            {
+                ApplyDifficulty(difficultyConfig);
+            }
+            else if (GameDifficultyConfig.ActiveConfig != null)
+            {
+                ApplyDifficulty(GameDifficultyConfig.ActiveConfig);
+            }
             AutoPopulateWaypointsIfEmpty();
+        }
+
+        public void ApplyDifficulty(GameDifficultyConfig config)
+        {
+            if (config == null) return;
+            difficultyConfig = config;
+            patrolSpeed = config.StalkerPatrolSpeed;
+            investigateSpeed = config.StalkerInvestigateSpeed;
+            chaseSpeed = config.StalkerChaseSpeed;
+            speedBonusPerPowerCell = config.SpeedEscalationPerCell;
+            if (_vision != null) _vision.ApplyDifficulty(config);
+            if (_hearing != null) _hearing.ApplyDifficulty(config);
+            ApplyStateSpeedAndBraking();
         }
 
         private void OnEnable()

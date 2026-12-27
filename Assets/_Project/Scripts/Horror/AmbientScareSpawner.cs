@@ -49,6 +49,14 @@ namespace DeadSignal.Horror
         public int SpawnedCount => _spawnedCount;
         public float MaxAllowedTension => maxAllowedTension;
 
+        public void ApplyDifficulty(GameDifficultyConfig config)
+        {
+            if (config == null) return;
+            minInterval = config.AmbientScareMinInterval;
+            maxInterval = config.AmbientScareMaxInterval;
+            if (_timer > maxInterval) _timer = maxInterval;
+        }
+
         private void Awake()
         {
             ResetTimer();

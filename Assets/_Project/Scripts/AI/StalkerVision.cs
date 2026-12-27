@@ -192,6 +192,14 @@ namespace DeadSignal.AI
             _lastRayCount = 0;
         }
 
+        public void ApplyDifficulty(DeadSignal.Core.GameDifficultyConfig config)
+        {
+            if (config == null) return;
+            maxVisionDistance = config.VisionMaxDistance;
+            horizontalFovDegrees = config.VisionHorizontalFov;
+            crouchVisibilityMultiplier = config.CrouchVisibilityMultiplier;
+        }
+
         public void ResolvePlayer()
         {
             GameObject playerObj = GameObject.FindWithTag("Player");
