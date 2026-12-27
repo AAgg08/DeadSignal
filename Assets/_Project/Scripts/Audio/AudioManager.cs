@@ -60,8 +60,14 @@ namespace DeadSignal.Audio
         [SerializeField, Tooltip("One-shot intro radio cue played when entering gameplay.")]
         private AudioClip introRadioClip;
 
+        [SerializeField, Tooltip("Looping soft breath clip modulated by exertion/fear.")]
+        private AudioClip playerBreathLoop;
+
         [SerializeField, Tooltip("Looping source for layered bunker ambience WAV.")]
         private AudioSource bunkerAmbienceSource;
+
+        [SerializeField, Tooltip("Looping source for dynamic player breathing.")]
+        private AudioSource playerBreathSource;
 
         private AudioClip _footstepClip;
         private AudioClip _droneClip;
@@ -89,9 +95,13 @@ namespace DeadSignal.Audio
         public float LastHeartbeatPitch { get; private set; } = 1f;
 
         private AudioLowPassFilter _heartbeatLowPass;
+        private AudioLowPassFilter _breathLowPass;
         private float _targetDroneVolume;
         private float _targetStaticVolume;
         private float _duckMultiplier = 1f;
+        private float _deadAirMultiplier = 1f;
+        private float _targetPlayerBreathIntensity;
+        private float _footstepSuppressRemaining;
         private Coroutine _duckRoutine;
 
         private void Awake()
@@ -135,9 +145,10 @@ namespace DeadSignal.Audio
 
         private void Update()
         {
+            float envMult = _duckMultiplier * _deadAirMultiplier;
             if (droneSource != null)
             {
-                droneSource.volume = _targetDroneVolume * _duckMultiplier;
+                droneSource.volume = _targetDroneVolume * envMult;
             }
 
             if (staticSource != null)
@@ -147,7 +158,23 @@ namespace DeadSignal.Audio
 
             if (bunkerAmbienceSource != null)
             {
-                bunkerAmbienceSource.volume = 0.24f * _duckMultiplier;
+                bunkerAmbienceSource.volume = 0.24f * envMult;
+            }
+
+            if (_footstepSuppressRemaining > 0f)
+            {
+                _footstepSuppressRemaining = Mathf.Max(0f, _footstepSuppressRemaining - Time.deltaTime);
+            }
+
+            if (playerBreathSource != null)
+            {
+                float wantVol = _targetPlayerBreathIntensity * 0.34f;
+                playerBreathSource.volume = Mathf.MoveTowards(playerBreathSource.volume, wantVol, Time.deltaTime * 1.4f);
+                playerBreathSource.pitch = Mathf.Lerp(0.84f, 1.38f, _targetPlayerBreathIntensity);
+                if (_breathLowPass != null)
+                {
+                    _breathLowPass.cutoffFrequency = Mathf.Lerp(560f, 1850f, _targetPlayerBreathIntensity);
+                }
             }
         }
 
@@ -189,6 +216,13 @@ namespace DeadSignal.Audio
             stingSource = GetOrCreateSource(stingSource, "Audio_Sting", false);
             voiceLogSource = GetOrCreateSource(voiceLogSource, "Audio_VoiceLog", false);
             bunkerAmbienceSource = GetOrCreateSource(bunkerAmbienceSource, "Audio_BunkerAmbience", true);
+            playerBreathSource = GetOrCreateSource(playerBreathSource, "Audio_PlayerBreath", true);
+            if (playerBreathSource != null)
+            {
+                _breathLowPass = playerBreathSource.GetComponent<AudioLowPassFilter>();
+                if (_breathLowPass == null) _breathLowPass = playerBreathSource.gameObject.AddComponent<AudioLowPassFilter>();
+                _breathLowPass.cutoffFrequency = 680f;
+            }
         }
 
         private AudioSource GetOrCreateSource(AudioSource existing, string childName, bool loop)
@@ -245,6 +279,13 @@ namespace DeadSignal.Audio
                 bunkerAmbienceSource.volume = 0.24f;
                 bunkerAmbienceSource.Play();
             }
+
+            if (playerBreathSource != null && playerBreathLoop != null)
+            {
+                playerBreathSource.clip = playerBreathLoop;
+                playerBreathSource.volume = 0f;
+                playerBreathSource.Play();
+            }
         }
 
         public void SetDroneTension(float normalizedTension)
@@ -299,9 +340,27 @@ namespace DeadSignal.Audio
             heartbeatSource.PlayOneShot(_heartbeatClip, clampedVol);
         }
 
+        public float CurrentDeadAirMultiplier => _deadAirMultiplier;
+
+        public void SetDeadAirMultiplier(float mult)
+        {
+            _deadAirMultiplier = Mathf.Clamp01(mult);
+        }
+
+        public void SetPlayerBreathState(float normalizedIntensity)
+        {
+            _targetPlayerBreathIntensity = Mathf.Clamp01(normalizedIntensity);
+        }
+
+        public void SuppressPlayerFootsteps(float seconds)
+        {
+            _footstepSuppressRemaining = Mathf.Max(_footstepSuppressRemaining, seconds);
+        }
+
         public void PlayFootstep(float volume = 0.5f)
         {
-            PlayOneShotRandomized(_footstepClip, volume);
+            float scale = _footstepSuppressRemaining > 0f ? 0.30f : 1.0f;
+            PlayOneShotRandomized(_footstepClip, volume * scale);
         }
 
         public void PlayDoorClank(float volume = 0.75f)

@@ -1,0 +1,20 @@
+# DEAD SIGNAL v2.0 — Director's Cut Marathon Log
+
+**Start Time:** 2026-12-27 13:27 CST  
+**Baseline:** `v1.1-capcom-portfolio` (`6b52525` on `origin/main`)  
+**Budget:** `$0.00` strict (CC0 / Apache-2.0 / MIT / BSD / SIL OFL / local Blender 5.3.1, FFmpeg, Kokoro-ONNX v1.0)
+
+| Phase | Goal | Commit | Tag | Status | Notes / Fallbacks |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| 12 | Psychological Dread, Dead Air, Wrongness & Audio Occlusion | committing | `phase-12` | done | `deadAir=True`, `shift=0->1->2->3->0`, `occHz` raycast LPF active, `0` errors/warnings |
+| 13 | Environmental Storytelling, Live CCTV Feeds & Verticality | pending | `phase-13` | pending | — |
+| 14 | FP Viewmodel, Blender Creature Animations & CaughtSequence | pending | `phase-14` | pending | — |
+| 15 | Voiced PA/Barks, Surface Footsteps & 5-Stem Adaptive Mixer | pending | `phase-15` | pending | — |
+| 16 | In-Engine Cutscenes, Blueprint Map, RE Rank & Settings UI | pending | `phase-16` | pending | — |
+| 17 | Custom URP HLSL Shaders, Lighting & GPU Instancing | pending | `phase-17` | pending | — |
+| 18 | AI Stress-Test, Soak Test & Performance Profiling | pending | `phase-18` | pending | — |
+| 19 | 16-Shot `1920×1080` Pixel Audit & Critique Loop | pending | `phase-19` | pending | — |
+| 20 | Automated Showcase Video/GIF, Architecture Docs & `v2.0` Release | pending | `v2.0-capcom-director-cut` | pending | — |
+
+---
+## Phase Notes

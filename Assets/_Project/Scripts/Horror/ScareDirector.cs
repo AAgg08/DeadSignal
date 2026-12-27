@@ -87,6 +87,28 @@ namespace DeadSignal.Horror
         private float _stalkerDistance = 999f;
         private float _heartbeatTimer;
 
+        [Header("Phase 12 Dead Air Silence Beats")]
+        [SerializeField, Tooltip("Minimum tension required before Dead Air silence beats can trigger.")]
+        private float deadAirMinTension = 0.45f;
+
+        [SerializeField, Tooltip("Minimum cooldown (seconds) between Dead Air silence beats.")]
+        private float deadAirCooldownMin = 45.0f;
+
+        [SerializeField, Tooltip("Maximum cooldown (seconds) between Dead Air silence beats.")]
+        private float deadAirCooldownMax = 75.0f;
+
+        private float _deadAirCooldownRemaining = 22f;
+        private float _deadAirTimer;
+        private float _deadAirTotal;
+        private float _deadAirHold;
+        private bool _isDeadAirActive;
+        private int _deadAirCount;
+        private DeadSignal.Player.FirstPersonController _playerFpc;
+        private DeadSignal.Player.PlayerStealthState _playerStealth;
+
+        public bool IsDeadAirActive => _isDeadAirActive;
+        public int DeadAirCount => _deadAirCount;
+
         public float CurrentTension => _currentTension;
         public float BaseTensionFloor => Mathf.Clamp01(_installedCells * tensionFloorPerCell);
         public float CooldownRemaining => _cooldownRemaining;
@@ -185,8 +207,86 @@ namespace DeadSignal.Horror
             _currentTension = Mathf.MoveTowards(_currentTension, targetTension, speed * Time.deltaTime);
 
             EmitTensionIfChanged(false);
+            TickDeadAir();
+            UpdatePlayerBreathing();
             ApplyAudioModulation();
             TickHeartbeat();
+        }
+
+        public void TriggerDeadAirForTest(float holdSeconds = 4.0f)
+        {
+            _isDeadAirActive = true;
+            _deadAirCount++;
+            _deadAirTimer = 0f;
+            _deadAirHold = Mathf.Max(0.5f, holdSeconds);
+            _deadAirTotal = 0.8f + _deadAirHold + 1.4f;
+            _deadAirCooldownRemaining = Random.Range(deadAirCooldownMin, deadAirCooldownMax);
+        }
+
+        private void TickDeadAir()
+        {
+            if (AudioManager.Instance == null) return;
+
+            if (_currentStalkerState == StalkerState.Chase)
+            {
+                if (_isDeadAirActive)
+                {
+                    _isDeadAirActive = false;
+                    AudioManager.Instance.SetDeadAirMultiplier(1f);
+                }
+                return;
+            }
+
+            if (_isDeadAirActive)
+            {
+                _deadAirTimer += Time.deltaTime;
+                const float fadeOut = 0.8f;
+                const float fadeIn = 1.4f;
+                float m;
+                if (_deadAirTimer < fadeOut)
+                    m = Mathf.Lerp(1f, 0.04f, _deadAirTimer / fadeOut);
+                else if (_deadAirTimer < fadeOut + _deadAirHold)
+                    m = 0.04f;
+                else if (_deadAirTimer < _deadAirTotal)
+                    m = Mathf.Lerp(0.04f, 1f, (_deadAirTimer - fadeOut - _deadAirHold) / fadeIn);
+                else
+                {
+                    m = 1f;
+                    _isDeadAirActive = false;
+                }
+                AudioManager.Instance.SetDeadAirMultiplier(m);
+                return;
+            }
+
+            if (_deadAirCooldownRemaining > 0f)
+            {
+                _deadAirCooldownRemaining -= Time.deltaTime;
+            }
+            else if (_currentTension >= deadAirMinTension)
+            {
+                TriggerDeadAirForTest(Random.Range(3.5f, 5.5f));
+            }
+        }
+
+        private void UpdatePlayerBreathing()
+        {
+            if (AudioManager.Instance == null) return;
+            if (_playerFpc == null && playerTransform != null)
+            {
+                _playerFpc = playerTransform.GetComponent<DeadSignal.Player.FirstPersonController>();
+                _playerStealth = playerTransform.GetComponent<DeadSignal.Player.PlayerStealthState>();
+            }
+            float want = 0f;
+            if (_currentStalkerState == StalkerState.Chase) want = Mathf.Max(want, 0.85f);
+            if (_playerFpc != null && _playerFpc.NormalizedStamina < 0.35f)
+            {
+                want = Mathf.Max(want, 1f - (_playerFpc.NormalizedStamina / 0.35f));
+            }
+            if (_playerStealth != null && _playerStealth.IsHidden && _stalkerDistance < 8.0f)
+            {
+                want = Mathf.Max(want, Mathf.Lerp(0.35f, 0.92f, 1f - (_stalkerDistance / 8.0f)));
+            }
+            AudioManager.Instance.SetPlayerBreathState(want);
         }
 
         public bool CanTriggerScare(bool ignoreTensionLimit = false)
@@ -230,6 +330,11 @@ namespace DeadSignal.Horror
             _currentStalkerState = StalkerState.Patrol;
             _isScareActive = false;
             _heartbeatTimer = 0f;
+            _isDeadAirActive = false;
+            _deadAirTimer = 0f;
+            _deadAirCooldownRemaining = 22f;
+            AudioManager.Instance?.SetDeadAirMultiplier(1f);
+            AudioManager.Instance?.SetPlayerBreathState(0f);
         }
 
         private void ResolveReferences()

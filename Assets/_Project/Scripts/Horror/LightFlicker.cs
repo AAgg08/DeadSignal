@@ -49,7 +49,13 @@ namespace DeadSignal.Horror
         private StalkerAI _stalker;
         private MaterialPropertyBlock _mpb;
         private static readonly int EmissionColorProp = Shader.PropertyToID("_EmissionColor");
+        private Color _baseColor;
         private float _baseIntensity;
+        private bool _hasColorOverride;
+        private Color _overrideColor;
+        private float _overridePulseSpeed = 3.2f;
+        private float _overrideMinMult = 0.25f;
+        private float _pulseRateScale = 1f;
         private float _noiseSeed;
         private float _nextNormalDipTimer;
         private float _normalDipDurationRemaining;
@@ -66,6 +72,7 @@ namespace DeadSignal.Horror
         {
             _light = GetComponent<Light>();
             _baseIntensity = _light.intensity;
+            _baseColor = _light.color;
             _noiseSeed = Random.Range(0f, 1000f);
             _nextNormalDipTimer = Random.Range(normalDipMinInterval, normalDipMaxInterval);
         }
@@ -93,6 +100,14 @@ namespace DeadSignal.Horror
             {
                 _blackoutRemaining -= Time.deltaTime;
                 ApplyMultiplier(0f);
+                return;
+            }
+
+            if (_hasColorOverride)
+            {
+                float w = 0.5f + 0.5f * Mathf.Sin(Time.time * _overridePulseSpeed);
+                if (_light != null) _light.color = _overrideColor;
+                ApplyMultiplier(Mathf.Lerp(_overrideMinMult, 1.15f, w));
                 return;
             }
 
@@ -128,7 +143,7 @@ namespace DeadSignal.Horror
                     return;
                 }
 
-                _nextNormalDipTimer -= Time.deltaTime;
+                _nextNormalDipTimer -= Time.deltaTime * _pulseRateScale;
                 if (_nextNormalDipTimer <= 0f)
                 {
                     _nextNormalDipTimer = Random.Range(normalDipMinInterval, normalDipMaxInterval);
@@ -145,6 +160,30 @@ namespace DeadSignal.Horror
         {
             _blackoutRemaining = Mathf.Max(_blackoutRemaining, Mathf.Max(0.05f, duration));
             ApplyMultiplier(0f);
+        }
+
+        public void SetOverrideColorAndPulse(Color color, float speed, float minMult)
+        {
+            _hasColorOverride = true;
+            _overrideColor = color;
+            _overridePulseSpeed = Mathf.Max(0.2f, speed);
+            _overrideMinMult = Mathf.Clamp01(minMult);
+        }
+
+        public void SetPulseRateScale(float scale)
+        {
+            _pulseRateScale = Mathf.Clamp(scale, 0.25f, 4.0f);
+        }
+
+        public void ClearOverride()
+        {
+            _hasColorOverride = false;
+            _pulseRateScale = 1f;
+            if (_light != null)
+            {
+                _light.color = _baseColor;
+                _light.intensity = _baseIntensity;
+            }
         }
 
         public void RestoreBaseIntensity()

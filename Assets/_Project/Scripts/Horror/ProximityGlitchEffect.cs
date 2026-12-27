@@ -43,6 +43,7 @@ namespace DeadSignal.Horror
 
         private float _noiseSeed;
         private float _sharpDipRemaining;
+        private float _stutterCooldown;
         private float _currentDanger;
 
         public float CurrentDanger => _currentDanger;
@@ -100,22 +101,34 @@ namespace DeadSignal.Horror
 
             if (flashlight != null)
             {
+                if (_stutterCooldown > 0f)
+                {
+                    _stutterCooldown = Mathf.Max(0f, _stutterCooldown - Time.deltaTime);
+                }
+
                 if (_sharpDipRemaining > 0f)
                 {
                     _sharpDipRemaining -= Time.deltaTime;
-                    flashlight.SetExternalFlicker(FlickerChannel, minFlashlightMultiplier);
+                    float wave = Mathf.Sin(Time.time * 55f) > 0f ? 0.14f : 1.0f;
+                    flashlight.SetExternalFlicker(FlickerChannel, wave);
+                    if (_sharpDipRemaining <= 0f)
+                    {
+                        flashlight.SetExternalFlicker(FlickerChannel, 1.0f);
+                    }
                     return;
                 }
 
-                if (dist <= 6.0f && Random.value < blackoutPulseChancePerSec * danger * Time.deltaTime)
+                bool alertState = stalkerAI.CurrentState == StalkerState.Search || stalkerAI.CurrentState == StalkerState.Chase;
+                if (alertState && dist <= 8.0f && _stutterCooldown <= 0f && Random.value < blackoutPulseChancePerSec * 1.4f * danger * Time.deltaTime)
                 {
-                    _sharpDipRemaining = Random.Range(0.06f, 0.14f);
-                    flashlight.SetExternalFlicker(FlickerChannel, minFlashlightMultiplier);
+                    _sharpDipRemaining = Random.Range(0.18f, 0.32f);
+                    _stutterCooldown = Random.Range(9.0f, 15.0f);
+                    flashlight.SetExternalFlicker(FlickerChannel, 0.14f);
                     return;
                 }
 
-                float perlin = Mathf.PerlinNoise(_noiseSeed, Time.time * Mathf.Lerp(8f, 24f, danger));
-                float flickerFloor = Mathf.Lerp(0.92f, minFlashlightMultiplier, danger);
+                float perlin = Mathf.PerlinNoise(_noiseSeed, Time.time * Mathf.Lerp(8f, 20f, danger));
+                float flickerFloor = Mathf.Lerp(0.95f, Mathf.Max(0.55f, minFlashlightMultiplier), danger * 0.65f);
                 float mult = Mathf.Lerp(flickerFloor, 1.0f, perlin);
                 flashlight.SetExternalFlicker(FlickerChannel, mult);
             }

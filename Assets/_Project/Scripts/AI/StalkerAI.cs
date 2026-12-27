@@ -252,6 +252,13 @@ namespace DeadSignal.AI
         public int VisitedWaypointCount => _waypointLastVisited.Count;
         public Vector3 LastPredictedIntercept => _lastPredictedIntercept;
         public bool UsedInterceptPrediction => _usedInterceptPrediction;
+        private AudioLowPassFilter _spatialLowPass;
+        private float _occlusionTimer;
+        private int _envMaskCache;
+        private float _currentOcclusionCutoff = 22000f;
+
+        public float CurrentAudioOcclusionCutoff => _currentOcclusionCutoff;
+
         public bool IsCheckingLocker => _isCheckingLocker;
         public bool IsWalkingToLocker => _isWalkingToLocker;
         public string CurrentCheckedLockerName => _targetLocker != null ? _targetLocker.name : string.Empty;
@@ -281,6 +288,17 @@ namespace DeadSignal.AI
             {
                 spatialAudio = GetComponent<AudioSource>();
             }
+            if (spatialAudio != null)
+            {
+                _spatialLowPass = spatialAudio.GetComponent<AudioLowPassFilter>();
+                if (_spatialLowPass == null)
+                {
+                    _spatialLowPass = spatialAudio.gameObject.AddComponent<AudioLowPassFilter>();
+                }
+                _spatialLowPass.cutoffFrequency = 22000f;
+            }
+            int envLayer = LayerMask.NameToLayer("Environment");
+            _envMaskCache = envLayer >= 0 ? (1 << envLayer) : 0;
             if (visualRoot == null)
             {
                 visualRoot = transform.Find("Visual_Root");
@@ -424,6 +442,7 @@ namespace DeadSignal.AI
 
             UpdateFootstepAudio();
             UpdateProceduralGait();
+            TickAudioOcclusion();
             UpdateAntiStuckWatchdog();
         }
 
@@ -1229,6 +1248,37 @@ namespace DeadSignal.AI
                     : (_state == StalkerState.Investigate || _state == StalkerState.Search ? 0.55f : 0.35f);
                 PlaySpatialFootstep(vol);
             }
+        }
+
+        private void TickAudioOcclusion()
+        {
+            if (_spatialLowPass == null || _vision == null || _vision.PlayerTransform == null || _envMaskCache == 0)
+            {
+                return;
+            }
+
+            _occlusionTimer -= Time.deltaTime;
+            if (_occlusionTimer > 0f)
+            {
+                return;
+            }
+            _occlusionTimer = 0.15f;
+
+            Vector3 from = transform.position + Vector3.up * 1.4f;
+            Vector3 to = _vision.PlayerTransform.position + Vector3.up * 1.4f;
+            Vector3 delta = to - from;
+            float dist = delta.magnitude;
+            if (dist < 0.25f)
+            {
+                _currentOcclusionCutoff = 22000f;
+            }
+            else
+            {
+                bool blocked = Physics.Raycast(from, delta / dist, dist, _envMaskCache, QueryTriggerInteraction.Ignore);
+                float targetHz = blocked ? 550f : 22000f;
+                _currentOcclusionCutoff = Mathf.Lerp(_currentOcclusionCutoff, targetHz, 0.55f);
+            }
+            _spatialLowPass.cutoffFrequency = _currentOcclusionCutoff;
         }
 
         private void UpdateProceduralGait()
