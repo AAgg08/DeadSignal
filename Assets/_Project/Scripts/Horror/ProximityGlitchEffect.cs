@@ -45,6 +45,12 @@ namespace DeadSignal.Horror
         private float _sharpDipRemaining;
         private float _stutterCooldown;
         private float _currentDanger;
+        [Header("Phase 17 Static Vignette Shader")]
+        [SerializeField, Tooltip("Optional Material using DeadSignal/HorrorStaticVignette driven live by proximity danger.")]
+        private Material _staticOverlayMat;
+        private static readonly int StaticIntensityProp = Shader.PropertyToID("_StaticIntensity");
+
+        public void SetStaticOverlayMaterial(Material mat) => _staticOverlayMat = mat;
 
         public float CurrentDanger => _currentDanger;
         public float WarningRadius => warningRadius;
@@ -98,6 +104,10 @@ namespace DeadSignal.Horror
             {
                 AudioManager.Instance.SetStaticVolume(danger * maxStaticVolume);
             }
+            if (_staticOverlayMat != null)
+            {
+                _staticOverlayMat.SetFloat(StaticIntensityProp, danger * 0.72f);
+            }
 
             if (flashlight != null)
             {
@@ -145,6 +155,10 @@ namespace DeadSignal.Horror
             if (flashlight != null)
             {
                 flashlight.ClearExternalFlicker(FlickerChannel);
+            }
+            if (_staticOverlayMat != null)
+            {
+                _staticOverlayMat.SetFloat(StaticIntensityProp, 0f);
             }
         }
 

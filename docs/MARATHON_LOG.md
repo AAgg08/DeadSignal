@@ -10,8 +10,8 @@
 | 13 | Environmental Storytelling, Live CCTV Feeds & Verticality | `3ca9a02` | `phase-13` | done | `placed=14`, `cctv=2`, `fans=4`, `cols=0`, `floating=0`, `static 0.39->0.62`, `listeners=1` |
 | 14 | FP Viewmodel, Blender Creature Animations & CaughtSequence | `726fce8` | `phase-14` | done | `states=7/7`, `vmActive=True`, Blender `FP_FlashlightViewmodel.fbx` + `Subject04_Animated.fbx` (`170` curves/clip), `1.8s` strobe CaughtSequence, `[R]` restart |
 | 15 | Voiced PA/Barks, Surface Footsteps & 5-Stem Adaptive Mixer | `8f358bc` | `phase-15` | done | `steps=12/12`, `stems=5/5`, `pa=4/4`, `barks=4/4`, `subtitle=True`, `surf=(WetConcrete,SteelGrate,LabTile,VentDuct)`, `listeners=1`, `0` runtime errors/warnings |
-| 16 | In-Engine Cutscenes, Blueprint Map, RE Rank & Settings UI | committing | `phase-16` | done | `bp=True`, `settingsOpen=True`, `qSaved=1`, `introActive=True` (no pillar block, 3-point Hub glide), `endingActive=True`, `rank=S+` |
-| 17 | Custom URP HLSL Shaders, Lighting & GPU Instancing | pending | `phase-17` | pending | — |
+| 16 | In-Engine Cutscenes, Blueprint Map, RE Rank & Settings UI | `3805c35` | `phase-16` | done | `bp=True`, `settingsOpen=True`, `qSaved=1`, `introActive=True` (no pillar block, 3-point Hub glide), `endingActive=True`, `rank=S+` |
+| 17 | Custom URP HLSL Shaders, Lighting & GPU Instancing | committing | `phase-17` | done | 3 Metal-safe URP HLSL shaders (`WetFloorRipples`, `ContainmentGlass`, `HorrorStaticVignette`), `ripples=6`, `glass=1`, `instanced=108`, `Settings_Card alpha=1.0`, idle vignette tint removed |
 | 18 | AI Stress-Test, Soak Test & Performance Profiling | pending | `phase-18` | pending | — |
 | 19 | 16-Shot `1920×1080` Pixel Audit & Critique Loop | pending | `phase-19` | pending | — |
 | 20 | Automated Showcase Video/GIF, Architecture Docs & `v2.0` Release | pending | `v2.0-capcom-director-cut` | pending | — |
