@@ -42,6 +42,12 @@ namespace DeadSignal.Core
             set => mouseSensitivity = Mathf.Max(0.01f, value);
         }
 
+        public bool InvertY
+        {
+            get => invertY;
+            set => invertY = value;
+        }
+
         private bool _inputLocked;
 
         public bool InputLocked

@@ -88,6 +88,29 @@ namespace DeadSignal.Core
 
             if (input.PausePressed)
             {
+                if (DeadSignal.UI.SettingsMenuUI.Instance != null && DeadSignal.UI.SettingsMenuUI.Instance.IsOpen)
+                {
+                    DeadSignal.UI.SettingsMenuUI.Instance.CloseSettings();
+                    return;
+                }
+                if (DeadSignal.UI.SettingsMenuUI.Instance != null && DeadSignal.UI.SettingsMenuUI.Instance.IsCreditsOpen)
+                {
+                    DeadSignal.UI.SettingsMenuUI.Instance.CloseCredits();
+                    return;
+                }
+                if (DeadSignal.UI.BlueprintMapUI.Instance != null && DeadSignal.UI.BlueprintMapUI.Instance.IsOpen)
+                {
+                    DeadSignal.UI.BlueprintMapUI.Instance.SetOpen(false);
+                    return;
+                }
+                if (DeadSignal.UI.IntroCutsceneDirector.Instance != null && DeadSignal.UI.IntroCutsceneDirector.Instance.IsPlaying)
+                {
+                    return;
+                }
+                if (DeadSignal.UI.EndingCutsceneDirector.Instance != null && DeadSignal.UI.EndingCutsceneDirector.Instance.IsPlaying)
+                {
+                    return;
+                }
                 if (CurrentState == GameState.Playing)
                 {
                     TogglePause();

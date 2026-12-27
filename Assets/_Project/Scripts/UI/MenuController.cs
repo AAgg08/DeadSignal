@@ -141,11 +141,27 @@ namespace DeadSignal.UI
                 ApplyDifficultyToScene(SelectedDifficulty);
             }
             _runElapsedSeconds = 0f;
-            _runActive = true;
-            GameStateManager.Instance?.StartGame();
-            DeadSignal.Audio.AudioManager.Instance?.PlayIntroRadio(0.75f);
-            DeadSignal.Audio.AudioManager.Instance?.PlayBunkerMetalGroanAtPoint(new Vector3(0f, 2.8f, 11.5f), 0.55f, 26f);
+            RunStatsTracker.Instance?.ResetStats();
+            if (IntroCutsceneDirector.Instance != null)
+            {
+                if (titlePanel != null) titlePanel.SetActive(false);
+                IntroCutsceneDirector.Instance.PlayIntro(() =>
+                {
+                    _runActive = true;
+                    GameStateManager.Instance?.StartGame();
+                });
+            }
+            else
+            {
+                _runActive = true;
+                GameStateManager.Instance?.StartGame();
+                DeadSignal.Audio.AudioManager.Instance?.PlayIntroRadio(0.75f);
+                DeadSignal.Audio.AudioManager.Instance?.PlayBunkerMetalGroanAtPoint(new Vector3(0f, 2.8f, 11.5f), 0.55f, 26f);
+            }
         }
+
+        public void OnSettingsClicked() => SettingsMenuUI.Instance?.OpenSettings();
+        public void OnCreditsClicked() => SettingsMenuUI.Instance?.OpenCredits();
 
         public void OnResumeClicked()
         {
@@ -169,21 +185,49 @@ namespace DeadSignal.UI
             if (titlePanel != null) titlePanel.SetActive(state == GameState.MainMenu);
             if (pausePanel != null) pausePanel.SetActive(state == GameState.Paused);
             if (caughtPanel != null) caughtPanel.SetActive(state == GameState.Caught);
-            if (winPanel != null) winPanel.SetActive(state == GameState.Won);
 
             if (state == GameState.Playing)
             {
+                if (winPanel != null) winPanel.SetActive(false);
                 _runActive = true;
             }
-            else if (state == GameState.Caught || state == GameState.Won)
+            else if (state == GameState.Caught)
+            {
+                if (winPanel != null) winPanel.SetActive(false);
+                _runActive = false;
+            }
+            else if (state == GameState.Won)
             {
                 _runActive = false;
-                if (state == GameState.Won && winStatsText != null)
+                if (winStatsText != null)
                 {
-                    int mins = Mathf.FloorToInt(_runElapsedSeconds / 60f);
-                    int secs = Mathf.FloorToInt(_runElapsedSeconds % 60f);
-                    winStatsText.text = $"AUXILIARY POWER RESTORED\nTIME: {mins:00}:{secs:00}";
+                    if (RunStatsTracker.Instance != null)
+                    {
+                        winStatsText.text = RunStatsTracker.Instance.FormatWinSummary(_runElapsedSeconds, _selectedDifficultyIndex);
+                    }
+                    else
+                    {
+                        int mins = Mathf.FloorToInt(_runElapsedSeconds / 60f);
+                        int secs = Mathf.FloorToInt(_runElapsedSeconds % 60f);
+                        winStatsText.text = $"AUXILIARY POWER RESTORED\nTIME: {mins:00}:{secs:00}";
+                    }
                 }
+                if (EndingCutsceneDirector.Instance != null)
+                {
+                    if (winPanel != null) winPanel.SetActive(false);
+                    EndingCutsceneDirector.Instance.PlayEnding(() =>
+                    {
+                        if (winPanel != null) winPanel.SetActive(true);
+                    });
+                }
+                else
+                {
+                    if (winPanel != null) winPanel.SetActive(true);
+                }
+            }
+            else
+            {
+                if (winPanel != null) winPanel.SetActive(false);
             }
         }
     }

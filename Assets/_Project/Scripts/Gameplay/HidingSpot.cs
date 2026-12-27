@@ -192,6 +192,7 @@ namespace DeadSignal.Gameplay
 
             fpc.MovementLocked = true;
             fpc.SuppressCameraRotation = true;
+            RunStatsTracker.Instance?.RecordLockerUsed();
 
             AudioManager.Instance?.PlayLockerLatch(0.7f);
             GameEvents.EmitNoise(transform.position, 4.0f, NoiseType.Locker);

@@ -39,6 +39,7 @@ namespace DeadSignal.Gameplay
                 {
                     AudioManager.Instance?.PlayVoiceLog(voiceLogClip);
                 }
+                RunStatsTracker.Instance?.RecordNoteRead();
                 GameStateManager.Instance.SetReadingNote(true);
                 OnLoreNoteOpened?.Invoke(noteTitle, noteBody);
             }

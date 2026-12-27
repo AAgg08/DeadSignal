@@ -151,6 +151,9 @@ namespace DeadSignal.Player
         private bool _isHidden;
         private bool _movementLocked;
         private bool _suppressCameraRotation;
+        private bool _headBobEnabled = true;
+
+        public bool HeadBobEnabled { get => _headBobEnabled; set => _headBobEnabled = value; }
 
         public float CurrentStamina => _currentStamina;
         public float MaxStamina => maxStamina;
@@ -447,7 +450,7 @@ namespace DeadSignal.Player
                 return;
             }
 
-            bool moving = _controller.isGrounded && speed > 0.25f && moveInput.sqrMagnitude > 0.01f;
+            bool moving = _headBobEnabled && _controller.isGrounded && speed > 0.25f && moveInput.sqrMagnitude > 0.01f;
             float bobOffsetY = 0f;
             if (moving)
             {

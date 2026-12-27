@@ -63,6 +63,10 @@ namespace DeadSignal.UI
             {
                 return;
             }
+            if (IntroCutsceneDirector.Instance != null && IntroCutsceneDirector.Instance.IsPlaying)
+            {
+                return;
+            }
 
             float t = Time.unscaledTime * driftSpeed;
             Vector3 pos = titlePosition + new Vector3(Mathf.Sin(t) * driftX, Mathf.Sin(t * 1.9f) * driftY, Mathf.Cos(t * 0.7f) * 0.08f);
