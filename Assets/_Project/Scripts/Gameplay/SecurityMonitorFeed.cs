@@ -42,6 +42,7 @@ namespace DeadSignal.Gameplay
         private static readonly int TintProp = Shader.PropertyToID("_Tint");
         private int _renderCount;
         private bool _stalkerInView;
+        private float _nextResolveTime;
 
         public RenderTexture FeedTexture => _rt;
         public int RenderCount => _renderCount;
@@ -124,7 +125,11 @@ namespace DeadSignal.Gameplay
 
         private void UpdateStatic()
         {
-            if (_stalker == null) _stalker = FindFirstObjectByType<StalkerAI>();
+            if (_stalker == null && Time.unscaledTime >= _nextResolveTime)
+            {
+                _stalker = FindFirstObjectByType<StalkerAI>();
+                _nextResolveTime = Time.unscaledTime + 1.5f;
+            }
             _stalkerInView = false;
             if (_stalker != null && cctvCamera != null)
             {

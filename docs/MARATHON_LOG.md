@@ -18,3 +18,5 @@
 
 ---
 ## Phase Notes
+
+| 21 | Technical Debt Hygiene: 0 Unweighted Verts, 4096 Shadow Atlas & Zero-GC Audit | committing | `phase-21` | done | `Subject04_Body` `48->0` unweighted verts + 7 clean NLA clips (`Forearm_R` `0.123/0.256 m`), `PC_RPAsset` `4096²` shadow atlas, pooled 3D audio + cached Animator hashes + `_waypointWeights` buffer, `avgMs=2.30` (`p95=3.62`), `gcMB=0.20` (`-26%`), `71/71 PASS`, `WEIGHT_OR_ATLAS_WARNS=[]` |

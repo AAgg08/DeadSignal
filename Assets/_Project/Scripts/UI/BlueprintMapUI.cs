@@ -130,6 +130,8 @@ namespace DeadSignal.UI
             RefreshFog();
         }
 
+        private int _lastDiscoveredCount = -1;
+
         private void RefreshFog()
         {
             if (sectorFogOverlays != null)
@@ -139,9 +141,11 @@ namespace DeadSignal.UI
                     if (sectorFogOverlays[i] != null) sectorFogOverlays[i].SetActive(!_discovered[i]);
                 }
             }
-            if (sectorsText != null)
+            int dc = DiscoveredCount;
+            if (sectorsText != null && dc != _lastDiscoveredCount)
             {
-                sectorsText.text = $"SECTORS MAPPED: {DiscoveredCount}/7   [TAB / M] CLOSE";
+                _lastDiscoveredCount = dc;
+                sectorsText.text = $"SECTORS MAPPED: {dc}/7   [TAB / M] CLOSE";
             }
         }
 

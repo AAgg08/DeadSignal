@@ -43,9 +43,10 @@ namespace DeadSignal.Audio
                 Renderer r = hit.collider.GetComponent<Renderer>();
                 if (r != null && r.sharedMaterial != null)
                 {
-                    string mn = r.sharedMaterial.name.ToLowerInvariant();
-                    if (mn.Contains("grate") || mn.Contains("metal")) return FloorSurfaceType.SteelGrate;
-                    if (mn.Contains("tile")) return FloorSurfaceType.LabTile;
+                    string mn = r.sharedMaterial.name;
+                    if (mn.IndexOf("grate", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        mn.IndexOf("metal", System.StringComparison.OrdinalIgnoreCase) >= 0) return FloorSurfaceType.SteelGrate;
+                    if (mn.IndexOf("tile", System.StringComparison.OrdinalIgnoreCase) >= 0) return FloorSurfaceType.LabTile;
                 }
             }
             return FloorSurfaceType.WetConcrete;

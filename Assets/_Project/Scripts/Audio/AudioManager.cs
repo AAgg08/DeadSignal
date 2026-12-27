@@ -105,6 +105,9 @@ namespace DeadSignal.Audio
         private Coroutine _duckRoutine;
         private SurfaceFootstepSystem _surfaceSteps;
         private Transform _playerTransform;
+        private AudioSource[] _spatialPool;
+        private int _spatialPoolIndex;
+        private const int SpatialPoolSize = 8;
 
         private void Awake()
         {
@@ -445,19 +448,30 @@ namespace DeadSignal.Audio
                 return;
             }
 
-            GameObject temp = new GameObject("TempAudio_3D");
-            temp.transform.position = position;
-            AudioSource src = temp.AddComponent<AudioSource>();
-            src.clip = clip;
-            src.spatialBlend = 1f;
+            if (_spatialPool == null)
+            {
+                _spatialPool = new AudioSource[SpatialPoolSize];
+                for (int i = 0; i < SpatialPoolSize; i++)
+                {
+                    GameObject slot = new GameObject($"AudioPool_3D_{i}");
+                    slot.transform.SetParent(transform, false);
+                    AudioSource s = slot.AddComponent<AudioSource>();
+                    s.playOnAwake = false;
+                    s.spatialBlend = 1f;
+                    s.rolloffMode = AudioRolloffMode.Linear;
+                    _spatialPool[i] = s;
+                }
+            }
+
+            AudioSource src = _spatialPool[_spatialPoolIndex];
+            _spatialPoolIndex = (_spatialPoolIndex + 1) % SpatialPoolSize;
+            src.transform.position = position;
             src.minDistance = 1.5f;
             src.maxDistance = Mathf.Max(2f, maxDistance);
-            src.rolloffMode = AudioRolloffMode.Linear;
             src.pitch = Random.Range(minPitch, maxPitch);
             float sfxSetting = AdaptiveAudioMixer.Instance != null ? AdaptiveAudioMixer.Instance.SfxVol : 1f;
             src.volume = Mathf.Clamp01(volume) * sfxMasterVolume * sfxSetting;
-            src.Play();
-            Destroy(temp, clip.length / Mathf.Max(0.25f, src.pitch) + 0.05f);
+            src.PlayOneShot(clip, 1f);
         }
 
         public void PlayDoorClankAtPoint(Vector3 position, float volume = 0.8f, float maxDistance = 22f)

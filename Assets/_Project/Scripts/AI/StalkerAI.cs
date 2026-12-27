@@ -215,6 +215,12 @@ namespace DeadSignal.AI
         private Quaternion _shinRBaseLocalRot = Quaternion.identity;
         private MaterialPropertyBlock _emberMpb;
         private static readonly int EmberEmissionProp = Shader.PropertyToID("_EmissionColor");
+        private static readonly int AnimStateHash = Animator.StringToHash("State");
+        private static readonly int AnimSpeedHash = Animator.StringToHash("Speed");
+        private static readonly int AnimCheckingLockerHash = Animator.StringToHash("IsCheckingLocker");
+        private static readonly int AnimPeekingHash = Animator.StringToHash("IsPeeking");
+        private static readonly int AnimCaughtHash = Animator.StringToHash("Caught");
+        private float[] _waypointWeights = new float[32];
 
         private Vector3 _stuckAnchorPos;
         private float _stuckTimer;
@@ -1112,7 +1118,12 @@ namespace DeadSignal.AI
                 int currentRoom = GetRoomBucket(transform.position);
                 float now = Time.time;
                 float totalWeight = 0f;
-                float[] weights = new float[_tempValidWaypoints.Count];
+                float[] weights = _waypointWeights;
+                if (weights.Length < _tempValidWaypoints.Count)
+                {
+                    weights = new float[_tempValidWaypoints.Count];
+                    _waypointWeights = weights;
+                }
                 Vector3 lingerPos = _vision != null && _vision.PlayerTransform != null ? _vision.PlayerTransform.position : transform.position;
 
                 for (int i = 0; i < _tempValidWaypoints.Count; i++)
@@ -1299,10 +1310,10 @@ namespace DeadSignal.AI
             float speed = _agent != null ? _agent.velocity.magnitude : 0f;
             if (subjectAnimator != null)
             {
-                subjectAnimator.SetInteger("State", (int)_state);
-                subjectAnimator.SetFloat("Speed", speed);
-                subjectAnimator.SetBool("IsCheckingLocker", _isCheckingLocker);
-                subjectAnimator.SetBool("IsPeeking", _cornerHesitationTimer > 0f);
+                subjectAnimator.SetInteger(AnimStateHash, (int)_state);
+                subjectAnimator.SetFloat(AnimSpeedHash, speed);
+                subjectAnimator.SetBool(AnimCheckingLockerHash, _isCheckingLocker);
+                subjectAnimator.SetBool(AnimPeekingHash, _cornerHesitationTimer > 0f);
                 // Keep additive chest ember glow alive alongside Blender skeletal clips
                 if (chestEmberRenderer != null)
                 {
@@ -1450,7 +1461,7 @@ namespace DeadSignal.AI
             PlayAlertCue();
             if (subjectAnimator != null)
             {
-                subjectAnimator.SetTrigger("Caught");
+                subjectAnimator.SetTrigger(AnimCaughtHash);
             }
             FlashlightController fl = fpc != null ? fpc.GetComponentInChildren<FlashlightController>() : null;
 

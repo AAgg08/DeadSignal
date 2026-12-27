@@ -27,3 +27,14 @@ All figures below were measured **directly in live Unity `6000.0.85f2` Editor Pl
 | Total Edit-Mode Scene `MeshFilter` Tris | **`1,420,939`** | `51` CC0 Poly Haven props |
 
 > **Honesty Note:** Frame times reflect **Apple M4 Editor Play Mode** (unthrottled `vsync` off, excluding macOS window compositor Overhead). Standalone Universal build performance will vary by display resolution, `Quality` preset (`LOW 0.78×`, `BALANCED 0.92×`, `HIGH 1.0×`), and GPU tier.
+
+## 3. Phase 21 Technical Debt & GC Hygiene Delta (`v2.0` → `Phase 21`)
+
+| Metric | `v2.0` (`4bcd3f1`) | `Phase 21` | Delta |
+| :--- | :---: | :---: | :---: |
+| `Subject04_Body` unweighted vertices | `48` (warning) | **`0`** (clean) | `-48` verts / `0` warnings |
+| Additional light shadow atlas | `2048²` (`TierHigh 1024`) | **`4096²` (`TierHigh 512`)** | Downscale warning eliminated |
+| Avg / p95 Frame Time (Apple M4) | `2.45 ms` / `4.18 ms` | **`2.30 ms` / `3.62 ms`** | **`-6.1%` / `-13.4%`** |
+| GC Delta (180 frames, Editor) | `0.27 MB` | **`0.20 MB`** | **`-25.9%`** |
+| Batches / Draw Calls / SetPass | `495` / `526` / `47` | **`486` / `517` / `44`** | `-9` / `-9` / `-3` |
+| Automated Checks | `71 / 71 PASS` | **`71 / 71 PASS`** | 0 regressions |
