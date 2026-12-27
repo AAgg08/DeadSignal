@@ -35,6 +35,12 @@ ExportedObj/
 .idea/
 .vscode/
 
+# Secrets & local pipeline cache
+.env
+.env.*
+!.env.example
+Tools/AssetStudio/output/
+
 # OS files
 .DS_Store
 Thumbs.db

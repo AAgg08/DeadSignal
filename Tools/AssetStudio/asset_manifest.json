@@ -1,0 +1,121 @@
+{
+  "project": "DeadSignal",
+  "unity_project_root": "/Users/aryanaggarwal/Projects/DeadSignal",
+  "incoming_dir": "Assets/_Project/Imports/Incoming",
+  "imports_dir": "Assets/_Project/Imports",
+  "output_cache_dir": "Tools/AssetStudio/output",
+  "textures_dir": "Assets/_Project/Textures/Generated",
+  "models_3d": [
+    {
+      "id": "subject_04_stalker",
+      "target_prefab": "Assets/_Project/Prefabs/Stalker_AI.prefab",
+      "target_height_m": 2.1,
+      "format": "glb",
+      "provider_preference": ["tripo", "meshy"],
+      "concept_prompt": "Bio-mechanical industrial horror creature Subject-04, tall gaunt humanoid ~2.1m, T-pose, plain mid-gray studio background, dark wet charred flesh fused with corroded hydraulic steel plates, bolted shoulder harness, asymmetrical respirator skull head with tiny dim crimson recessed eye lenses, dangling cables, no text, game-ready turnaround",
+      "estimated_credits": { "tripo": 20, "meshy": 20, "gemini_concept": 1 }
+    },
+    {
+      "id": "power_cell_canister",
+      "target_prefab": "Assets/_Project/Prefabs/PowerCell.prefab",
+      "target_height_m": 0.48,
+      "format": "glb",
+      "provider_preference": ["tripo", "meshy"],
+      "concept_prompt": "Sci-fi industrial auxiliary power cell canister, cylindrical steel battery with ribbed cooling fins, bolted dark metal endcaps, dual grab handles, coiled copper wire, glowing cyan glass plasma core protected by vertical cage bars, plain mid-gray background, PBR game asset",
+      "estimated_credits": { "tripo": 15, "meshy": 15, "gemini_concept": 1 }
+    },
+    {
+      "id": "hiding_locker",
+      "target_prefab": "Assets/_Project/Prefabs/HidingLocker.prefab",
+      "target_height_m": 2.1,
+      "format": "glb",
+      "provider_preference": ["tripo", "meshy"],
+      "concept_prompt": "Weathered faded teal-olive industrial steel storage locker, riveted frame, louvered top and bottom air vents, horizontal eye-height peek slit, recessed padlock latch handle, chipped paint and rust streaks, plain mid-gray background, PBR game asset",
+      "estimated_credits": { "tripo": 15, "meshy": 15, "gemini_concept": 1 }
+    },
+    {
+      "id": "medbay_gurney",
+      "target_prefab": null,
+      "target_height_m": 0.85,
+      "format": "glb",
+      "provider_preference": ["tripo", "meshy"],
+      "concept_prompt": "Abandoned industrial bunker medical gurney exam bed, corroded stainless steel wheeled frame, stained torn vinyl mattress, IV drip pole, plain mid-gray background, survival horror PBR game asset",
+      "estimated_credits": { "tripo": 15, "meshy": 15, "gemini_concept": 1 }
+    },
+    {
+      "id": "lab_containment_pod",
+      "target_prefab": null,
+      "target_height_m": 2.8,
+      "format": "glb",
+      "provider_preference": ["tripo", "meshy"],
+      "concept_prompt": "Broken industrial cylindrical bio-containment glass chamber pod, heavy dark rusted steel base and upper manifold ring, shattered reinforced glass panels, dangling hydraulic tubes and cables, plain mid-gray background, survival horror PBR game asset",
+      "estimated_credits": { "tripo": 20, "meshy": 20, "gemini_concept": 1 }
+    }
+  ],
+  "voice_logs": [
+    {
+      "id": "log_01_hub",
+      "speaker": "Dr. Henrik Lind",
+      "tone": "calm but tense, older European scientist, measured breathing",
+      "radio_fx": true,
+      "target_scene_object": "LoreNote_1_Hub",
+      "text": "We didn't lose power by accident. Containment pulled the three auxiliary cells to trap Subject-04 in the dark—whatever you do, don't restore the grid until you're ready to run."
+    },
+    {
+      "id": "log_02_medbay",
+      "speaker": "Officer Diaz",
+      "tone": "hushed, frantic, whispering under cover",
+      "radio_fx": true,
+      "target_scene_object": "LoreNote_2_Medbay",
+      "text": "It's blind down here. Something in the neural graft burned out its eyes, so it wired straight into the PA speakers. Every footstep, every door latch—it hears everything."
+    },
+    {
+      "id": "log_03_storage",
+      "speaker": "Chief Engineer Patel",
+      "tone": "exhausted, raspy, quiet resignation",
+      "radio_fx": true,
+      "target_scene_object": "LoreNote_3_Storage",
+      "text": "The East Lab keycard stayed in Medbay. My crowbar's on the bench. One last thing—Subject-04 isn't a machine anymore. It still remembers my voice."
+    },
+    {
+      "id": "mara_intro_radio",
+      "speaker": "Mara (Intro Radio)",
+      "tone": "panicked whisper over dying static",
+      "radio_fx": true,
+      "target_scene_object": null,
+      "text": "Mara, if you can hear this... kill your light. It hunts by sound."
+    }
+  ],
+  "pbr_textures_cc0": [
+    { "id": "Concrete_Weathered", "provider": "polyhaven", "asset_id": "cracked_concrete_wall", "resolution": "1k" },
+    { "id": "Floor_WetConcrete", "provider": "polyhaven", "asset_id": "concrete_floor_worn_001", "resolution": "1k" },
+    { "id": "Ceiling_RibbedSteel", "provider": "polyhaven", "asset_id": "worn_corrugated_iron", "resolution": "1k" },
+    { "id": "RustedMetal", "provider": "polyhaven", "asset_id": "rust_coarse_01", "resolution": "1k" },
+    { "id": "Grate_Industrial", "provider": "polyhaven", "asset_id": "metal_plate_02", "resolution": "1k" },
+    { "id": "Lab_Tile", "provider": "polyhaven", "asset_id": "floor_tiles_06", "resolution": "1k" },
+    { "id": "Locker_PaintedSteel", "provider": "polyhaven", "asset_id": "green_metal_rust", "resolution": "1k" },
+    { "id": "Stalker_BioMetal", "provider": "polyhaven", "asset_id": "rusty_metal_02", "resolution": "1k" }
+  ],
+  "manual_media_drops": [
+    {
+      "id": "intro_cutscene.mp4",
+      "tool": "Google Flow / Veo",
+      "prompt": "Slow handheld cinematic shot down a dark wet subterranean industrial relay bunker corridor, emergency amber lights flickering, steam venting from rusted pipes, shallow puddles reflecting distant shadows, sudden subtle radio static glitch, 16:9 dark survival horror aesthetic, 8 seconds"
+    },
+    {
+      "id": "ending_cutscene.mp4",
+      "tool": "Google Flow / Veo",
+      "prompt": "Heavy steel bunker airlock blast door sliding open revealing cold foggy predawn forest light and rain mist beyond, camera slowly stepping outward as crimson bunker alarms fade behind into calm blue dawn, 16:9 survival horror ending, 8 seconds"
+    },
+    {
+      "id": "title_theme.wav",
+      "tool": "Lyria 3 / Suno / UDIO",
+      "prompt": "Minimalist dark survival horror title ambience, deep sub-bass analog drone, distant metallic bunker resonance, faint sparse detuned piano harmonic echoes, ominous tension without drums, seamless loopable 60-90 seconds"
+    },
+    {
+      "id": "chase_theme.wav",
+      "tool": "Lyria 3 / Suno / UDIO",
+      "prompt": "Tense industrial survival horror chase music, pounding metallic heartbeat percussion, bowed dissonant cello screeches, distorted analog synth pulse, urgent relentless rhythm 128 BPM, seamless loopable"
+    }
+  ]
+}

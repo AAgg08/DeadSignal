@@ -44,6 +44,9 @@ namespace DeadSignal.Audio
         [SerializeField, Tooltip("Dedicated source for jumpscare stings.")]
         private AudioSource stingSource;
 
+        [SerializeField, Tooltip("Dedicated source for voiced audio logs.")]
+        private AudioSource voiceLogSource;
+
         private AudioClip _footstepClip;
         private AudioClip _droneClip;
         private AudioClip _heartbeatClip;
@@ -153,6 +156,7 @@ namespace DeadSignal.Audio
             sfxSource = GetOrCreateSource(sfxSource, "Audio_SFX", false);
             heartbeatSource = GetOrCreateSource(heartbeatSource, "Audio_Heartbeat", false);
             stingSource = GetOrCreateSource(stingSource, "Audio_Sting", false);
+            voiceLogSource = GetOrCreateSource(voiceLogSource, "Audio_VoiceLog", false);
         }
 
         private AudioSource GetOrCreateSource(AudioSource existing, string childName, bool loop)
@@ -287,6 +291,28 @@ namespace DeadSignal.Audio
 
             stingSource.pitch = Random.Range(0.97f, 1.03f);
             stingSource.PlayOneShot(_stingClip, Mathf.Clamp01(volume));
+        }
+
+        public void PlayVoiceLog(AudioClip clip, float volume = 0.95f)
+        {
+            if (voiceLogSource == null || clip == null)
+            {
+                return;
+            }
+
+            voiceLogSource.Stop();
+            voiceLogSource.clip = clip;
+            voiceLogSource.volume = Mathf.Clamp01(volume);
+            voiceLogSource.pitch = 1f;
+            voiceLogSource.Play();
+        }
+
+        public void StopVoiceLog()
+        {
+            if (voiceLogSource != null && voiceLogSource.isPlaying)
+            {
+                voiceLogSource.Stop();
+            }
         }
 
         public void PlayClipAtPoint(AudioClip clip, Vector3 position, float volume = 0.7f, float maxDistance = 24f)

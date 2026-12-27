@@ -18,8 +18,12 @@ namespace DeadSignal.Gameplay
         [SerializeField, TextArea(3, 6), Tooltip("Short body text displayed when reading the note.")]
         private string noteBody = "";
 
+        [SerializeField, Tooltip("Optional voiced audio log clip played via AudioManager when opened.")]
+        private AudioClip voiceLogClip;
+
         public string NoteTitle => noteTitle;
         public string NoteBody => noteBody;
+        public AudioClip VoiceLogClip => voiceLogClip;
 
         public string GetPrompt()
         {
@@ -31,6 +35,10 @@ namespace DeadSignal.Gameplay
             if (GameStateManager.Instance != null && GameStateManager.Instance.IsPlaying)
             {
                 AudioManager.Instance?.PlayFlashlightClick(0.35f);
+                if (voiceLogClip != null)
+                {
+                    AudioManager.Instance?.PlayVoiceLog(voiceLogClip);
+                }
                 GameStateManager.Instance.SetReadingNote(true);
                 OnLoreNoteOpened?.Invoke(noteTitle, noteBody);
             }

@@ -174,6 +174,7 @@ namespace DeadSignal.UI
             }
 
             _noteOpen = false;
+            DeadSignal.Audio.AudioManager.Instance?.StopVoiceLog();
             if (notePanel != null)
             {
                 notePanel.SetActive(false);

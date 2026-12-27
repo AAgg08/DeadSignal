@@ -1,0 +1,161 @@
+{
+  "generated_utc": "2026-12-27T04:29:45.898483+00:00",
+  "dry_run": false,
+  "ffmpeg_available": true,
+  "api_keys_present": {
+    "GEMINI_API_KEY": false,
+    "ELEVENLABS_API_KEY": false,
+    "TRIPO_API_KEY": false,
+    "MESHY_API_KEY": false
+  },
+  "textures": [
+    {
+      "id": "Concrete_Weathered",
+      "status": "cached",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "Floor_WetConcrete",
+      "status": "cached",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "Ceiling_RibbedSteel",
+      "status": "cached",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "RustedMetal",
+      "status": "cached",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "Grate_Industrial",
+      "status": "cached",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "Lab_Tile",
+      "status": "cached",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "Locker_PaintedSteel",
+      "status": "cached",
+      "cost_usd": 0.0
+    },
+    {
+      "id": "Stalker_BioMetal",
+      "status": "cached",
+      "cost_usd": 0.0
+    }
+  ],
+  "voice_logs": [
+    {
+      "id": "log_01_hub",
+      "status": "manual_queue_missing_key",
+      "missing_key": "ELEVENLABS_API_KEY"
+    },
+    {
+      "id": "log_02_medbay",
+      "status": "manual_queue_missing_key",
+      "missing_key": "ELEVENLABS_API_KEY"
+    },
+    {
+      "id": "log_03_storage",
+      "status": "manual_queue_missing_key",
+      "missing_key": "ELEVENLABS_API_KEY"
+    },
+    {
+      "id": "mara_intro_radio",
+      "status": "manual_queue_missing_key",
+      "missing_key": "ELEVENLABS_API_KEY"
+    }
+  ],
+  "models_3d": [
+    {
+      "id": "subject_04_stalker",
+      "status": "manual_queue_missing_key",
+      "missing_keys": [
+        "GEMINI_API_KEY",
+        "TRIPO_API_KEY or MESHY_API_KEY"
+      ],
+      "estimated_credits": {
+        "tripo": 20,
+        "meshy": 20,
+        "gemini_concept": 1
+      }
+    },
+    {
+      "id": "power_cell_canister",
+      "status": "manual_queue_missing_key",
+      "missing_keys": [
+        "GEMINI_API_KEY",
+        "TRIPO_API_KEY or MESHY_API_KEY"
+      ],
+      "estimated_credits": {
+        "tripo": 15,
+        "meshy": 15,
+        "gemini_concept": 1
+      }
+    },
+    {
+      "id": "hiding_locker",
+      "status": "manual_queue_missing_key",
+      "missing_keys": [
+        "GEMINI_API_KEY",
+        "TRIPO_API_KEY or MESHY_API_KEY"
+      ],
+      "estimated_credits": {
+        "tripo": 15,
+        "meshy": 15,
+        "gemini_concept": 1
+      }
+    },
+    {
+      "id": "medbay_gurney",
+      "status": "manual_queue_missing_key",
+      "missing_keys": [
+        "GEMINI_API_KEY",
+        "TRIPO_API_KEY or MESHY_API_KEY"
+      ],
+      "estimated_credits": {
+        "tripo": 15,
+        "meshy": 15,
+        "gemini_concept": 1
+      }
+    },
+    {
+      "id": "lab_containment_pod",
+      "status": "manual_queue_missing_key",
+      "missing_keys": [
+        "GEMINI_API_KEY",
+        "TRIPO_API_KEY or MESHY_API_KEY"
+      ],
+      "estimated_credits": {
+        "tripo": 20,
+        "meshy": 20,
+        "gemini_concept": 1
+      }
+    }
+  ],
+  "media_drops": [
+    {
+      "id": "intro_cutscene.mp4",
+      "status": "awaiting_manual_drop"
+    },
+    {
+      "id": "ending_cutscene.mp4",
+      "status": "awaiting_manual_drop"
+    },
+    {
+      "id": "title_theme.wav",
+      "status": "awaiting_manual_drop"
+    },
+    {
+      "id": "chase_theme.wav",
+      "status": "awaiting_manual_drop"
+    }
+  ],
+  "estimated_free_cost_usd": 0.0
+}
