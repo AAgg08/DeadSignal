@@ -35,8 +35,20 @@ namespace DeadSignal.Horror
         [SerializeField, Tooltip("Probability per second of a brief blackout dip while Stalker is very close.")]
         private float blackoutChancePerSecond = 0.22f;
 
+        [Header("Optional Emissive Tube Sync")]
+        [SerializeField, Tooltip("Optional emissive tube/bulb renderers synced to this light's flicker via MaterialPropertyBlock.")]
+        private Renderer[] syncedEmissiveRenderers;
+
+        [SerializeField, Tooltip("Base emissive tint applied to synced tubes.")]
+        private Color syncedEmissionColor = new Color(0.86f, 0.92f, 0.96f, 1f);
+
+        [SerializeField, Tooltip("HDR emission multiplier at full light intensity.")]
+        private float syncedEmissionIntensity = 2.6f;
+
         private Light _light;
         private StalkerAI _stalker;
+        private MaterialPropertyBlock _mpb;
+        private static readonly int EmissionColorProp = Shader.PropertyToID("_EmissionColor");
         private float _baseIntensity;
         private float _noiseSeed;
         private float _nextNormalDipTimer;
@@ -150,6 +162,19 @@ namespace DeadSignal.Horror
             if (_light != null)
             {
                 _light.intensity = _baseIntensity * _currentMultiplier;
+            }
+            if (syncedEmissiveRenderers != null && syncedEmissiveRenderers.Length > 0)
+            {
+                if (_mpb == null) _mpb = new MaterialPropertyBlock();
+                Color c = syncedEmissionColor * (syncedEmissionIntensity * _currentMultiplier);
+                for (int i = 0; i < syncedEmissiveRenderers.Length; i++)
+                {
+                    Renderer r = syncedEmissiveRenderers[i];
+                    if (r == null) continue;
+                    r.GetPropertyBlock(_mpb);
+                    _mpb.SetColor(EmissionColorProp, c);
+                    r.SetPropertyBlock(_mpb);
+                }
             }
         }
     }
