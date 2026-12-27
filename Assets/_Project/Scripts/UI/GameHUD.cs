@@ -1,0 +1,328 @@
+using UnityEngine;
+using UnityEngine.UI;
+using DeadSignal.Core;
+using DeadSignal.Gameplay;
+using DeadSignal.Player;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace DeadSignal.UI
+{
+    /// <summary>
+    /// In-game minimalist horror HUD: center dot crosshair, contextual interaction prompt,
+    /// fading stamina bar, compact inventory badges, Chase crimson vignette pulse, and Lore Note reader.
+    /// </summary>
+    public class GameHUD : MonoBehaviour
+    {
+        [Header("Root Panels")]
+        [SerializeField, Tooltip("CanvasGroup or GameObject for the Playing HUD elements.")]
+        private GameObject hudRoot;
+
+        [SerializeField, Tooltip("Lore note reader overlay panel.")]
+        private GameObject notePanel;
+
+        [Header("Crosshair & Prompt")]
+        [SerializeField, Tooltip("Tiny center dot crosshair Image.")]
+        private Image crosshairDot;
+
+        [SerializeField, Tooltip("Interaction prompt Text shown below crosshair.")]
+        private Text promptText;
+
+        [SerializeField, Tooltip("Optional dark translucent backing pill behind prompt text.")]
+        private GameObject promptBacking;
+
+        [SerializeField, Tooltip("Idle crosshair color.")]
+        private Color crosshairIdleColor = new Color(0.90f, 0.93f, 0.94f, 0.65f);
+
+        [SerializeField, Tooltip("Highlighted crosshair color when targeting an interactable.")]
+        private Color crosshairActiveColor = new Color(0.25f, 0.80f, 0.78f, 0.95f);
+
+        [Header("Stamina Bar")]
+        [SerializeField, Tooltip("CanvasGroup wrapping the bottom-center stamina bar.")]
+        private CanvasGroup staminaGroup;
+
+        [SerializeField, Tooltip("Filled stamina bar Image.")]
+        private Image staminaFill;
+
+        [SerializeField, Tooltip("Normal stamina fill color.")]
+        private Color staminaNormalColor = new Color(0.90f, 0.93f, 0.94f, 0.85f);
+
+        [SerializeField, Tooltip("Exhausted stamina fill color.")]
+        private Color staminaExhaustColor = new Color(0.85f, 0.56f, 0.22f, 0.92f);
+
+        [Header("Inventory Strip")]
+        [SerializeField, Tooltip("Top-left cells readout text (Cells: X/3).")]
+        private Text cellsText;
+
+        [SerializeField, Tooltip("Badge GameObject shown when Keycard is collected.")]
+        private GameObject keycardBadge;
+
+        [SerializeField, Tooltip("Badge GameObject shown when Crowbar is collected.")]
+        private GameObject crowbarBadge;
+
+        [Header("Chase Vignette")]
+        [SerializeField, Tooltip("Full-screen crimson pulse Image shown during StalkerState.Chase.")]
+        private Image chaseVignette;
+
+        [Header("Lore Note Reader")]
+        [SerializeField, Tooltip("Note title Text.")]
+        private Text noteTitleText;
+
+        [SerializeField, Tooltip("Note body Text.")]
+        private Text noteBodyText;
+
+        [Header("References (Auto-resolved if unassigned)")]
+        [SerializeField] private FirstPersonController playerController;
+        [SerializeField] private PlayerInteractor playerInteractor;
+        [SerializeField] private PlayerInventory playerInventory;
+
+        private float _fullStaminaTimer;
+        private bool _isChasing;
+        private bool _noteOpen;
+        private string _activePrompt = string.Empty;
+
+        public bool IsNoteOpen => _noteOpen;
+
+        private void Awake()
+        {
+            if (notePanel != null)
+            {
+                notePanel.SetActive(false);
+            }
+            if (chaseVignette != null)
+            {
+                SetImageAlpha(chaseVignette, 0f);
+            }
+        }
+
+        private void OnEnable()
+        {
+            LoreNotePickup.OnLoreNoteOpened += HandleNoteOpened;
+            GameEvents.OnStalkerStateChanged += HandleStalkerStateChanged;
+            if (GameStateManager.Instance != null)
+            {
+                GameStateManager.Instance.OnStateChanged += HandleGameStateChanged;
+            }
+        }
+
+        private void OnDisable()
+        {
+            LoreNotePickup.OnLoreNoteOpened -= HandleNoteOpened;
+            GameEvents.OnStalkerStateChanged -= HandleStalkerStateChanged;
+            if (GameStateManager.Instance != null)
+            {
+                GameStateManager.Instance.OnStateChanged -= HandleGameStateChanged;
+            }
+            if (playerInteractor != null)
+            {
+                playerInteractor.OnPromptChanged -= HandlePromptChanged;
+            }
+            if (playerInventory != null)
+            {
+                playerInventory.OnInventoryChanged -= RefreshInventory;
+            }
+        }
+
+        private void Start()
+        {
+            ResolveReferences();
+            if (playerInteractor != null)
+            {
+                playerInteractor.OnPromptChanged += HandlePromptChanged;
+            }
+            if (playerInventory != null)
+            {
+                playerInventory.OnInventoryChanged += RefreshInventory;
+            }
+            if (GameStateManager.Instance != null)
+            {
+                GameStateManager.Instance.OnStateChanged -= HandleGameStateChanged;
+                GameStateManager.Instance.OnStateChanged += HandleGameStateChanged;
+                HandleGameStateChanged(GameStateManager.Instance.CurrentState);
+            }
+
+            RefreshInventory();
+            HandlePromptChanged(string.Empty);
+        }
+
+        private void Update()
+        {
+            if (_noteOpen)
+            {
+                if (IsNoteDismissPressed())
+                {
+                    CloseNote();
+                }
+                return;
+            }
+
+            if (GameStateManager.Instance != null && !GameStateManager.Instance.IsPlaying)
+            {
+                return;
+            }
+
+            UpdateStaminaBar();
+            UpdateChaseVignette();
+        }
+
+        public void CloseNote()
+        {
+            if (!_noteOpen)
+            {
+                return;
+            }
+
+            _noteOpen = false;
+            if (notePanel != null)
+            {
+                notePanel.SetActive(false);
+            }
+            GameStateManager.Instance?.SetReadingNote(false);
+        }
+
+        private void HandleNoteOpened(string title, string body)
+        {
+            _noteOpen = true;
+            if (noteTitleText != null)
+            {
+                noteTitleText.text = title;
+            }
+            if (noteBodyText != null)
+            {
+                noteBodyText.text = body;
+            }
+            if (notePanel != null)
+            {
+                notePanel.SetActive(true);
+            }
+        }
+
+        private void HandleGameStateChanged(GameState state)
+        {
+            if (hudRoot != null)
+            {
+                hudRoot.SetActive(state == GameState.Playing);
+            }
+            if (state != GameState.ReadingNote && _noteOpen)
+            {
+                _noteOpen = false;
+                if (notePanel != null) notePanel.SetActive(false);
+            }
+        }
+
+        private void HandlePromptChanged(string prompt)
+        {
+            _activePrompt = prompt ?? string.Empty;
+            bool hasTarget = !string.IsNullOrEmpty(_activePrompt);
+
+            if (promptText != null)
+            {
+                promptText.text = _activePrompt;
+                promptText.enabled = hasTarget;
+            }
+            if (promptBacking != null)
+            {
+                promptBacking.SetActive(hasTarget);
+            }
+
+            if (crosshairDot != null)
+            {
+                crosshairDot.color = hasTarget ? crosshairActiveColor : crosshairIdleColor;
+                crosshairDot.rectTransform.localScale = hasTarget ? Vector3.one * 1.55f : Vector3.one;
+            }
+        }
+
+        private void RefreshInventory()
+        {
+            if (playerInventory == null)
+            {
+                return;
+            }
+
+            if (cellsText != null)
+            {
+                cellsText.text = $"CELLS: {playerInventory.PowerCellsInstalled}/3  (HELD: {playerInventory.PowerCellsHeld})";
+            }
+            if (keycardBadge != null)
+            {
+                keycardBadge.SetActive(playerInventory.HasKeycard);
+            }
+            if (crowbarBadge != null)
+            {
+                crowbarBadge.SetActive(playerInventory.HasCrowbar);
+            }
+        }
+
+        private void UpdateStaminaBar()
+        {
+            if (playerController == null || staminaFill == null || staminaGroup == null)
+            {
+                return;
+            }
+
+            float norm = playerController.NormalizedStamina;
+            staminaFill.fillAmount = norm;
+            staminaFill.color = playerController.IsExhausted ? staminaExhaustColor : staminaNormalColor;
+
+            if (norm >= 0.995f && !playerController.IsExhausted)
+            {
+                _fullStaminaTimer += Time.deltaTime;
+                float targetAlpha = _fullStaminaTimer >= 1.2f ? 0f : 1f;
+                staminaGroup.alpha = Mathf.MoveTowards(staminaGroup.alpha, targetAlpha, Time.deltaTime * 2.5f);
+            }
+            else
+            {
+                _fullStaminaTimer = 0f;
+                staminaGroup.alpha = Mathf.MoveTowards(staminaGroup.alpha, 1f, Time.deltaTime * 6f);
+            }
+        }
+
+        private void UpdateChaseVignette()
+        {
+            if (chaseVignette == null)
+            {
+                return;
+            }
+
+            float targetAlpha = _isChasing ? (0.16f + 0.14f * (0.5f + 0.5f * Mathf.Sin(Time.time * 5.2f))) : 0f;
+            float next = Mathf.MoveTowards(chaseVignette.color.a, targetAlpha, Time.deltaTime * 1.8f);
+            SetImageAlpha(chaseVignette, next);
+        }
+
+        private void HandleStalkerStateChanged(StalkerState state)
+        {
+            _isChasing = state == StalkerState.Chase;
+        }
+
+        private void ResolveReferences()
+        {
+            if (playerController == null) playerController = FindFirstObjectByType<FirstPersonController>();
+            if (playerInteractor == null) playerInteractor = FindFirstObjectByType<PlayerInteractor>();
+            if (playerInventory == null) playerInventory = FindFirstObjectByType<PlayerInventory>();
+        }
+
+        private static bool IsNoteDismissPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            Keyboard kb = Keyboard.current;
+            if (kb != null)
+            {
+                return kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame;
+            }
+#endif
+#if ENABLE_LEGACY_INPUT_MANAGER
+            return Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Escape);
+#else
+            return false;
+#endif
+        }
+
+        private static void SetImageAlpha(Image img, float a)
+        {
+            Color c = img.color;
+            c.a = a;
+            img.color = c;
+        }
+    }
+}
