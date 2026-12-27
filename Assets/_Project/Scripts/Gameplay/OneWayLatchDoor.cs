@@ -125,6 +125,8 @@ namespace DeadSignal.Gameplay
             AudioManager.Instance?.PlayDoorClank(0.85f);
             GameEvents.EmitNoise(transform.position, unlockNoiseRadius, NoiseType.Door);
             GameEvents.EmitDoorUnlocked(doorId);
+            GameEvents.EmitCameraImpulse(0.028f, 0.16f);
+            GameEvents.EmitToast("SHORTCUT UNLATCHED");
 
             StartCoroutine(SlideOpenRoutine());
         }

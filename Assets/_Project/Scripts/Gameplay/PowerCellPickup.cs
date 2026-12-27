@@ -1,5 +1,6 @@
 using UnityEngine;
 using DeadSignal.Audio;
+using DeadSignal.Core;
 
 namespace DeadSignal.Gameplay
 {
@@ -67,6 +68,7 @@ namespace DeadSignal.Gameplay
             _collected = true;
             inv.AddPowerCell();
             AudioManager.Instance?.PlayPowerCellChime(0.75f);
+            GameEvents.EmitToast($"POWER CELL ACQUIRED  (HELD: {inv.PowerCellsHeld})");
             gameObject.SetActive(false);
         }
     }

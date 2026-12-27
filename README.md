@@ -3,7 +3,7 @@
 **A single-player, first-person survival horror escape vertical slice built in Unity 6 URP (`6000.0.85f2`).**  
 Set inside abandoned relay bunker **Station Kestrel — Sub-Level 4**, *Dead Signal* pairs *Resident Evil*-inspired environmental storytelling and resource progression with *Alien: Isolation*-style acoustic stealth, intercept AI, and dynamic tension pacing.
 
-> **Playable macOS Build (Universal `arm64` + `x86_64`):** Download `DeadSignal-v1.0-CapcomPortfolio-macOS-arm64.zip` from [**GitHub Releases**](https://github.com/AAgg08/DeadSignal/releases/tag/v1.0-capcom-portfolio).  
+> **Playable macOS Build (Universal `arm64` + `x86_64`):** Download `DeadSignal-v1.1-macOS-arm64.zip` from [**GitHub Releases**](https://github.com/AAgg08/DeadSignal/releases/tag/v1.1-capcom-portfolio).  
 > **External Budget:** **`$0.00`** — Built using Unity 6 URP, C#, Blender 5.3.1, FFmpeg, verified CC0 3D/PBR assets, and local Apache-2.0 Kokoro neural audio.
 
 ---
@@ -69,7 +69,7 @@ Assets/_Project/
 ### 2. URP Rendering, Cinematography & Audio
 - **Lighting & Color Separation:** Cold steel-blue shadow fill (`#0D1117` ambient, zero skybox bleed), warm sodium-amber practicals, piercing cyan objective pools (`PowerCell`, East Lab containment pod), and restrained crimson threat accents.
 - **Depth & Material Fidelity:** 2K CC0 Poly Haven PBR textures with URP `MaskMap` (Metallic/AO/Smoothness wet floor puddles), `_PARALLAXMAP` height relief (`0.032`), high-quality URP `ScreenSpaceAmbientOcclusion` (SSAO), 4 Box-Projected `256px` HDR `ReflectionProbe`s, and custom crossed Gaussian-bell volumetric shafts (`VolumetricLightShaft.shader`).
-- **Dynamic Camera & Post-FX:** ACES Tonemapping, Bloom, LiftGammaGain, Film Grain, idle breathing micro-sway, head-bob, strafe micro-roll, FOV-punching gaze scares, and tension-driven `ChasePostFX` (`ChromaticAberration 0.08 → 0.28`, `Vignette 0.28 → 0.44`, guaranteed clean restore on exit/pause/restart).
+- **Dynamic Camera & Post-FX:** ACES Tonemapping, Bloom, LiftGammaGain, Film Grain, `1.2 s` fade-from-black intro beat (`PLAY`), tactile door/crowbar/panel micro-impulses, `0.15 s` power-surge light dips & spark bursts per installed cell, pickup toast banners, idle breathing micro-sway, head-bob, strafe micro-roll, FOV-punching gaze scares, and tension-driven `ChasePostFX` (`ChromaticAberration 0.08 → 0.28`, `Vignette 0.28 → 0.44`, guaranteed clean restore on exit/pause/restart).
 - **Local `$0.00` Voiced Audio Logs & Acoustic Space:** Three narrated `LoreNotePickup` recordings synthesized offline with **Kokoro-ONNX v1.0** (Apache 2.0) and mastered via **FFmpeg** (bandpass `240–3600 Hz`, compression, tape hiss, radio clicks, bunker echo), plus 8 spatial `AudioReverbZone`s, layered metallic hull groans, wet creature breath, and runtime-synthesized SFX (`ProceduralAudioGenerator.cs`).
 
 ### 3. Data-Driven Difficulty & Tooling

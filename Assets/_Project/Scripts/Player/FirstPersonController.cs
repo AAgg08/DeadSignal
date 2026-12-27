@@ -141,6 +141,10 @@ namespace DeadSignal.Player
         private float _baseFov = 60f;
         private float _fovOffset;
         private Vector3 _shakeOffset;
+        private float _impulseTimer;
+        private float _impulseDuration = 0.2f;
+        private float _impulseAmplitude;
+        private Vector3 _impulseDir = Vector3.down;
         private bool _isExhausted;
         private bool _isCrouching;
         private bool _isSprinting;
@@ -225,6 +229,24 @@ namespace DeadSignal.Player
             _controller.height = _currentHeight;
             _controller.center = new Vector3(0f, _currentHeight * 0.5f, 0f);
             _controller.skinWidth = 0.05f;
+        }
+
+        private void OnEnable()
+        {
+            GameEvents.OnCameraImpulse += HandleCameraImpulse;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnCameraImpulse -= HandleCameraImpulse;
+        }
+
+        private void HandleCameraImpulse(float amplitude, float duration)
+        {
+            _impulseAmplitude = Mathf.Max(_impulseAmplitude * 0.5f, amplitude);
+            _impulseDuration = Mathf.Max(0.06f, duration);
+            _impulseTimer = _impulseDuration;
+            _impulseDir = new Vector3(Random.Range(-0.55f, 0.55f), -0.85f, Random.Range(-0.45f, 0.35f)).normalized;
         }
 
         private void Start()
@@ -448,7 +470,15 @@ namespace DeadSignal.Player
             float targetRoll = -moveInput.x * strafeRollAngle + idleBreathRoll;
             _currentRoll = Mathf.Lerp(_currentRoll, targetRoll, Time.deltaTime * strafeRollSpeed);
 
-            playerCameraTransform.localPosition = new Vector3(0f, _currentEyeY + bobOffsetY + idleBreathY, 0f) + _shakeOffset;
+            Vector3 impOffset = Vector3.zero;
+            if (_impulseTimer > 0f)
+            {
+                _impulseTimer = Mathf.Max(0f, _impulseTimer - Time.deltaTime);
+                float k = _impulseTimer / Mathf.Max(0.01f, _impulseDuration);
+                impOffset = _impulseDir * (_impulseAmplitude * k * k * Mathf.Sin((1f - k) * Mathf.PI * 3.5f));
+            }
+
+            playerCameraTransform.localPosition = new Vector3(0f, _currentEyeY + bobOffsetY + idleBreathY, 0f) + _shakeOffset + impOffset;
             if (!_suppressCameraRotation)
             {
                 playerCameraTransform.localRotation = Quaternion.Euler(_pitch, 0f, _currentRoll);

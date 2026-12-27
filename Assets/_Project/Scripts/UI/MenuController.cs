@@ -132,6 +132,7 @@ namespace DeadSignal.UI
             _runActive = true;
             GameStateManager.Instance?.StartGame();
             DeadSignal.Audio.AudioManager.Instance?.PlayIntroRadio(0.75f);
+            DeadSignal.Audio.AudioManager.Instance?.PlayBunkerMetalGroanAtPoint(new Vector3(0f, 2.8f, 11.5f), 0.55f, 26f);
         }
 
         public void OnResumeClicked()

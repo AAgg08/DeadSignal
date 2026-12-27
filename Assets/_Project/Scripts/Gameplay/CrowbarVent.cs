@@ -53,6 +53,8 @@ namespace DeadSignal.Gameplay
             _isOpened = true;
             AudioManager.Instance?.PlayVentGratePop(0.9f);
             GameEvents.EmitNoise(transform.position, pryNoiseRadius, NoiseType.Vent);
+            GameEvents.EmitCameraImpulse(0.042f, 0.22f);
+            GameEvents.EmitToast("MAINTENANCE VENT OPENED");
             gameObject.SetActive(false);
         }
     }

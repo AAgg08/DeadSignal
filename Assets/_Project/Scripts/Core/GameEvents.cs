@@ -65,6 +65,8 @@ namespace DeadSignal.Core
         public static event Action<bool> OnPauseToggled;
         public static event Action OnGameRestarted;
         public static event Action<string> OnDoorUnlocked;
+        public static event Action<string> OnToastMessage;
+        public static event Action<float, float> OnCameraImpulse;
 
         public static void EmitNoise(Vector3 position, float radius, NoiseType type)
         {
@@ -119,6 +121,16 @@ namespace DeadSignal.Core
         public static void EmitDoorUnlocked(string doorId)
         {
             OnDoorUnlocked?.Invoke(doorId);
+        }
+
+        public static void EmitToast(string message)
+        {
+            OnToastMessage?.Invoke(message);
+        }
+
+        public static void EmitCameraImpulse(float amplitude, float duration)
+        {
+            OnCameraImpulse?.Invoke(amplitude, duration);
         }
     }
 }

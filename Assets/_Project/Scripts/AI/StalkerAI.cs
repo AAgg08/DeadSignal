@@ -156,6 +156,9 @@ namespace DeadSignal.AI
         [SerializeField, Tooltip("Duration (seconds) Subject-04 stares at a HidingLocker slit while breathing/scanning.")]
         private float lockerCheckDuration = 1.85f;
 
+        [SerializeField, Tooltip("Brief predatory corner-entry hesitation (seconds) when losing LOS before lunging into Search.")]
+        private float cornerHesitationDuration = 0.45f;
+
         [SerializeField, Tooltip("Cooldown (seconds) before re-checking the same locker.")]
         private float lockerCheckCooldown = 25.0f;
 
@@ -231,6 +234,8 @@ namespace DeadSignal.AI
         private bool _isWalkingToLocker;
         private bool _isCheckingLocker;
         private Transform _targetLocker;
+        private float _cornerHesitationTimer;
+        private float _raspBreathTimer;
         private float _lockerCheckTimer;
         private int _lockerCheckCount;
 
@@ -584,6 +589,7 @@ namespace DeadSignal.AI
             if (_vision.TimeSinceLastSeen >= chaseLosGraceDuration)
             {
                 Vector3 predicted = ComputeInterceptPrediction(_vision.LastSeenPosition);
+                _cornerHesitationTimer = cornerHesitationDuration;
                 EnterSearch(predicted);
                 return;
             }
@@ -621,10 +627,26 @@ namespace DeadSignal.AI
         {
             if (_vision.CanSeePlayer)
             {
+                _cornerHesitationTimer = 0f;
                 ClearLockerCheckState();
                 EnterChase(true);
                 return;
             }
+
+            // Menacing 0.45s corner-entry hesitation before lunging down the predicted path
+            if (_cornerHesitationTimer > 0f)
+            {
+                _cornerHesitationTimer -= Time.deltaTime;
+                if (_agent != null && _agent.isOnNavMesh) _agent.isStopped = true;
+                TickProximityRaspBreath(0.88f);
+                return;
+            }
+            if (_agent != null && _agent.isOnNavMesh && _agent.isStopped && !_isCheckingLocker && !_isWaitingAtPoint)
+            {
+                _agent.isStopped = false;
+            }
+
+            TickProximityRaspBreath(_isCheckingLocker ? 0.95f : 0.65f);
 
             // Phase A: Actively staring & breathing in front of a nearby HidingLocker door slit
             if (_isCheckingLocker)
@@ -703,6 +725,21 @@ namespace DeadSignal.AI
                 _agent.isStopped = true;
                 ResetWatchdog();
             }
+        }
+
+        private void TickProximityRaspBreath(float stateGain)
+        {
+            if (_vision == null || AudioManager.Instance == null) return;
+            float dist = _vision.DistanceToPlayer;
+            if (dist > 14.5f) return;
+
+            _raspBreathTimer -= Time.deltaTime;
+            if (_raspBreathTimer > 0f) return;
+
+            _raspBreathTimer = _isCheckingLocker ? Random.Range(2.1f, 2.7f) : Random.Range(2.8f, 3.8f);
+            float prox = 1f - Mathf.InverseLerp(2.0f, 14.5f, dist);
+            float vol = Mathf.Clamp01(0.24f + prox * 0.72f) * stateGain;
+            AudioManager.Instance.PlayStalkerRaspBreathAtPoint(transform.position + Vector3.up * 1.6f, vol, 16f);
         }
 
         private Vector3 ComputeInterceptPrediction(Vector3 lastSeenPos)

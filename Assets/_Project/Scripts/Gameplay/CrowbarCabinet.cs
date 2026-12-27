@@ -95,6 +95,8 @@ namespace DeadSignal.Gameplay
 
             AudioManager.Instance?.PlayVentGratePop(0.85f);
             GameEvents.EmitNoise(transform.position, pryNoiseRadius, NoiseType.Door);
+            GameEvents.EmitCameraImpulse(0.040f, 0.22f);
+            GameEvents.EmitToast("CABINET PRIED OPEN");
 
             if (doorPivot != null)
             {

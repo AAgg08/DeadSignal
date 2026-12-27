@@ -296,6 +296,10 @@ namespace DeadSignal.Horror
                 _heartbeatTimer = interval;
                 float vol = Mathf.Lerp(0.12f, heartbeatMaxVolume, t);
                 float pitch = Mathf.Lerp(0.92f, 1.18f, t);
+                float cutoff = _currentStalkerState == StalkerState.Chase
+                    ? Mathf.Lerp(900f, 1850f, t)
+                    : Mathf.Lerp(190f, 780f, t);
+                AudioManager.Instance.SetHeartbeatFilterCutoff(cutoff);
                 AudioManager.Instance.PlayHeartbeatPulse(vol, pitch);
             }
         }

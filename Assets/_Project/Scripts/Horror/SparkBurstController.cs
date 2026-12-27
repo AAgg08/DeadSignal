@@ -34,6 +34,19 @@ namespace DeadSignal.Horror
             _timer = Random.Range(minIdleInterval, maxIdleInterval);
         }
 
+        public void TriggerBurst(int bonus = 6)
+        {
+            if (_ps == null)
+            {
+                _ps = GetComponent<ParticleSystem>();
+            }
+            if (_ps != null)
+            {
+                _ps.Emit(Random.Range(minBurstCount, maxBurstCount + bonus));
+                _timer = Random.Range(minIdleInterval, maxIdleInterval);
+            }
+        }
+
         private void Update()
         {
             if (_ps == null)

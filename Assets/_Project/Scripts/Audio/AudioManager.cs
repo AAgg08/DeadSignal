@@ -88,6 +88,7 @@ namespace DeadSignal.Audio
         public float LastHeartbeatVolume { get; private set; }
         public float LastHeartbeatPitch { get; private set; } = 1f;
 
+        private AudioLowPassFilter _heartbeatLowPass;
         private float _targetDroneVolume;
         private float _targetStaticVolume;
         private float _duckMultiplier = 1f;
@@ -176,6 +177,15 @@ namespace DeadSignal.Audio
             staticSource = GetOrCreateSource(staticSource, "Audio_Static", true);
             sfxSource = GetOrCreateSource(sfxSource, "Audio_SFX", false);
             heartbeatSource = GetOrCreateSource(heartbeatSource, "Audio_Heartbeat", false);
+            if (heartbeatSource != null)
+            {
+                _heartbeatLowPass = heartbeatSource.GetComponent<AudioLowPassFilter>();
+                if (_heartbeatLowPass == null)
+                {
+                    _heartbeatLowPass = heartbeatSource.gameObject.AddComponent<AudioLowPassFilter>();
+                }
+                _heartbeatLowPass.cutoffFrequency = 260f;
+            }
             stingSource = GetOrCreateSource(stingSource, "Audio_Sting", false);
             voiceLogSource = GetOrCreateSource(voiceLogSource, "Audio_VoiceLog", false);
             bunkerAmbienceSource = GetOrCreateSource(bunkerAmbienceSource, "Audio_BunkerAmbience", true);
@@ -264,6 +274,14 @@ namespace DeadSignal.Audio
         public void SetStaticVolume(float rawVolume)
         {
             _targetStaticVolume = Mathf.Clamp01(rawVolume);
+        }
+
+        public void SetHeartbeatFilterCutoff(float cutoffHz)
+        {
+            if (_heartbeatLowPass != null)
+            {
+                _heartbeatLowPass.cutoffFrequency = Mathf.Clamp(cutoffHz, 140f, 3200f);
+            }
         }
 
         public void PlayHeartbeatPulse(float volume = 0.7f, float pitch = 1f)

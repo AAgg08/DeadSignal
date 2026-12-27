@@ -77,6 +77,12 @@
 - **UI & Fonts (`Assets/_Project/Fonts/`):** SIL OFL `BarlowCondensed-{Bold,Medium,SemiBold}.ttf`, `IBMPlexMono-Medium.ttf`, `Inter.ttf`; `TitleCameraDirector.cs` live drifting MainMenu camera; recruiter credits footer; `NoteReader` `CanvasGroup` fade-in + `AUDIO LOG PLAYING` indicator; `cellsText` pulse when holding cell.
 - **Showcase Gallery (`docs/screenshots/`):** 8 compressed `1920×1080` JPEGs embedded in `README.md`.
 
+## Phase 11 — Game-Feel, Audio Telegraphing & Readability (`v1.1`)
+- **`GameEvents`:** Added `OnToastMessage` and `OnCameraImpulse`.
+- **First-60-Seconds & Juice:** `1.2 s` `IntroFade_Overlay` fade-from-black on `PLAY` + `mara_intro_radio` + distant bunker metal groan; damped camera impulse on `CrowbarVent`, `CrowbarCabinet`, `KeycardDoor`, `OneWayLatchDoor`, `PowerPanel`; `0.15 s` surge dip + `SparkBurstController.TriggerBurst()` on **every** cell install; `Toast_Banner` (`2.1 s` auto-fade) + `cellsText` scale punch.
+- **Terror & Audio:** Proximity-scaled `stalker_rasp_breath.wav` during `Search`/`LockerCheck`, `0.45 s` menacing corner-entry hesitation after losing LOS in `Chase`, and `AudioLowPassFilter` heartbeat cutoff sweep (`190–780 Hz` → `900–1850 Hz` in `Chase`).
+- **Lighting & Glints (`Phase11PolishBuilder.cs`):** Darkened `Mat_CC0_power_box_01` (`(0.42, 0.45, 0.48)`), added zero-shadow `Light_Hub_RightFill`, soft non-arcade `Pickup_Glint` lights on `Keycard`, `Crowbar`, and `LoreNote_1/2/3`, and hid the rectangular decal seam behind Storage Locker `03`.
+
 ## Known Pitfalls & Notes
 1. **New Input System Only (`activeInputHandler = 1`):** Always use `InputSystemUIInputModule` and `GameInput` — never `UnityEngine.Input`.
 2. **`CharacterController` Teleport:** Always disable `cc.enabled = false`, set pos/rot, call `Physics.SyncTransforms()`, then re-enable.

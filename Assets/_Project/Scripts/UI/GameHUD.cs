@@ -78,7 +78,28 @@ namespace DeadSignal.UI
         [SerializeField, Tooltip("Optional indicator shown while a voiced audio log is playing.")]
         private GameObject audioLogIndicator;
 
+        [Header("Phase 11 Intro Fade & Pickup Toast")]
+        [SerializeField, Tooltip("Full-screen black overlay faded out over 1.2s when entering gameplay.")]
+        private CanvasGroup introFadeGroup;
+
+        [SerializeField, Tooltip("Duration of the black fade-in when clicking Play.")]
+        private float introFadeDuration = 1.2f;
+
+        [SerializeField, Tooltip("CanvasGroup wrapping the transient pickup/objective toast banner.")]
+        private CanvasGroup toastGroup;
+
+        [SerializeField, Tooltip("Text shown inside the pickup toast banner.")]
+        private Text toastText;
+
         private bool _hasHeldCell;
+        private float _introFadeRemaining;
+        private float _toastTimer;
+        private float _cellsPunchScale = 1f;
+        private GameState _prevGameState = GameState.MainMenu;
+
+        public float ToastTimer => _toastTimer;
+        public string LastToastText => toastText != null ? toastText.text : string.Empty;
+        public float IntroFadeAlpha => introFadeGroup != null ? introFadeGroup.alpha : 0f;
 
         [Header("References (Auto-resolved if unassigned)")]
         [SerializeField] private FirstPersonController playerController;
@@ -108,6 +129,7 @@ namespace DeadSignal.UI
         {
             LoreNotePickup.OnLoreNoteOpened += HandleNoteOpened;
             GameEvents.OnStalkerStateChanged += HandleStalkerStateChanged;
+            GameEvents.OnToastMessage += ShowToast;
             if (GameStateManager.Instance != null)
             {
                 GameStateManager.Instance.OnStateChanged += HandleGameStateChanged;
@@ -118,6 +140,7 @@ namespace DeadSignal.UI
         {
             LoreNotePickup.OnLoreNoteOpened -= HandleNoteOpened;
             GameEvents.OnStalkerStateChanged -= HandleStalkerStateChanged;
+            GameEvents.OnToastMessage -= ShowToast;
             if (GameStateManager.Instance != null)
             {
                 GameStateManager.Instance.OnStateChanged -= HandleGameStateChanged;
@@ -185,8 +208,55 @@ namespace DeadSignal.UI
                 cellsText.color = Color.Lerp(new Color(0.86f, 0.90f, 0.92f, 0.9f), new Color(0.32f, 0.92f, 0.96f, 1f), p);
             }
 
+            if (cellsText != null && _cellsPunchScale > 1.001f)
+            {
+                _cellsPunchScale = Mathf.Lerp(_cellsPunchScale, 1f, Time.deltaTime * 6.5f);
+                cellsText.rectTransform.localScale = Vector3.one * _cellsPunchScale;
+            }
+
+            if (_introFadeRemaining > 0f && introFadeGroup != null)
+            {
+                _introFadeRemaining = Mathf.Max(0f, _introFadeRemaining - Time.unscaledDeltaTime);
+                float a = Mathf.Clamp01(_introFadeRemaining / Mathf.Max(0.05f, introFadeDuration));
+                introFadeGroup.alpha = a;
+                if (a <= 0.001f) introFadeGroup.gameObject.SetActive(false);
+            }
+
+            if (_toastTimer > 0f && toastGroup != null)
+            {
+                _toastTimer = Mathf.Max(0f, _toastTimer - Time.deltaTime);
+                float targetAlpha = _toastTimer > 0.45f ? 1f : Mathf.Clamp01(_toastTimer / 0.45f);
+                toastGroup.alpha = Mathf.MoveTowards(toastGroup.alpha, targetAlpha, Time.deltaTime * 6f);
+                if (_toastTimer <= 0.001f)
+                {
+                    toastGroup.alpha = 0f;
+                    toastGroup.gameObject.SetActive(false);
+                }
+            }
+
             UpdateStaminaBar();
             UpdateChaseVignette();
+        }
+
+        public void ShowToast(string message)
+        {
+            if (string.IsNullOrEmpty(message) || toastGroup == null || toastText == null)
+            {
+                return;
+            }
+
+            toastText.text = message;
+            toastGroup.gameObject.SetActive(true);
+            toastGroup.alpha = 0.01f;
+            _toastTimer = 2.1f;
+        }
+
+        public void TriggerIntroFade()
+        {
+            if (introFadeGroup == null) return;
+            introFadeGroup.gameObject.SetActive(true);
+            introFadeGroup.alpha = 1f;
+            _introFadeRemaining = Mathf.Max(0.1f, introFadeDuration);
         }
 
         public void CloseNote()
@@ -225,6 +295,11 @@ namespace DeadSignal.UI
 
         private void HandleGameStateChanged(GameState state)
         {
+            if (state == GameState.Playing && _prevGameState == GameState.MainMenu)
+            {
+                TriggerIntroFade();
+            }
+            _prevGameState = state;
             if (hudRoot != null)
             {
                 hudRoot.SetActive(state == GameState.Playing);
@@ -268,6 +343,7 @@ namespace DeadSignal.UI
             if (cellsText != null)
             {
                 cellsText.text = $"CELLS: {playerInventory.PowerCellsInstalled}/3  (HELD: {playerInventory.PowerCellsHeld})";
+                _cellsPunchScale = 1.24f;
                 _hasHeldCell = playerInventory.PowerCellsHeld > 0;
                 if (!_hasHeldCell)
                 {

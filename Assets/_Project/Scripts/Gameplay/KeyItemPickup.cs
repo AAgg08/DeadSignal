@@ -1,5 +1,6 @@
 using UnityEngine;
 using DeadSignal.Audio;
+using DeadSignal.Core;
 
 namespace DeadSignal.Gameplay
 {
@@ -40,6 +41,7 @@ namespace DeadSignal.Gameplay
             _collected = true;
             inv.AddKeyItem(itemType);
             AudioManager.Instance?.PlayPowerCellChime(0.65f);
+            GameEvents.EmitToast(itemType == KeyItemType.Keycard ? "KEYCARD ACQUIRED" : "CROWBAR ACQUIRED");
             gameObject.SetActive(false);
         }
     }

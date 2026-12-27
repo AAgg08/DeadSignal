@@ -87,24 +87,33 @@ namespace DeadSignal.Gameplay
             AudioManager.Instance?.PlayPowerCellChime(0.9f);
             GameEvents.EmitNoise(transform.position, installNoiseRadius, NoiseType.PowerCell);
             GameEvents.EmitPowerCellInstalled(_installedCount);
+            GameEvents.EmitCameraImpulse(0.032f, 0.20f);
+            GameEvents.EmitToast(IsRestored ? "AIRLOCK UNSEALED \u2014 ESCAPE" : $"POWER CELL INSTALLED ({_installedCount}/{requiredCells})");
 
-            if (IsRestored)
+            // Subtle 0.15s power-surge dip + spark burst on EVERY cell install
+            if (surgeLights != null)
             {
-                if (surgeLights != null)
+                float dipDur = IsRestored ? 0.55f : 0.15f;
+                for (int i = 0; i < surgeLights.Length; i++)
                 {
-                    for (int i = 0; i < surgeLights.Length; i++)
+                    if (surgeLights[i] != null)
                     {
-                        if (surgeLights[i] != null)
-                        {
-                            surgeLights[i].TriggerBlackout(0.55f);
-                        }
+                        surgeLights[i].TriggerBlackout(dipDur);
                     }
                 }
-
-                if (exitDoor != null)
+            }
+            SparkBurstController[] sparks = FindObjectsByType<SparkBurstController>(FindObjectsSortMode.None);
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                if (sparks[i] != null && Vector3.Distance(sparks[i].transform.position, transform.position) < 12f)
                 {
-                    exitDoor.Unlock();
+                    sparks[i].TriggerBurst();
                 }
+            }
+
+            if (IsRestored && exitDoor != null)
+            {
+                exitDoor.Unlock();
             }
         }
 
